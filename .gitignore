@@ -1,0 +1,22 @@
+# Dependencies and build output
+node_modules/
+dist/
+coverage/
+.vite/
+
+# Secrets and local config (never commit real values)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Real data (only data/sample-*.json is tracked)
+data/*
+!data/sample-*.json
+
+# OS and editor noise
+.DS_Store
+*.log
+
+# NOTE: .kiro/ must stay tracked. Never add it here (hackathon rule).
