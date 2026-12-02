@@ -20,5 +20,7 @@ Not set up yet (Phase 2). Proposed: TypeScript + Vite, Vitest + fast-check.
 - 2026-11-28: Name Vellum; category Resurrection; fallback idea if the Phase 2 scan test fails is the Fist + Two-Ink Typewriter.
 - 2026-11-28: MIT license, copyright holder "Vellum contributors" (owner can change it).
 
+- 2026-11-28: Kiro writes the specs, code, tests and hooks. Claude Code only reviews read-only, writes prompts for the owner to paste into Kiro, and updates docs/plan.md and docs/handoff.md. Never edit files the owner may have open in Kiro. Why: hackathon penalizes "insufficient use of Kiro".
+
 ## Status / next steps
 See `docs/handoff.md`.

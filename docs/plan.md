@@ -32,11 +32,11 @@ Day numbers count from the day we start (6 days left at the start).
 - [x] Final check: `.kiro/` is not in `.gitignore`
 
 ## Phase 1: Specs in Kiro (Day 1, afternoon)
-- [ ] Spec 1 "Seal": passphrase encryption of secrets (requirements, design, tasks)
-- [ ] Spec 2 "Split": Shamir k-of-n shares across pages
-- [ ] Spec 3 "Page": encoding to printable page, damage tolerance, self-describing panel
-- [ ] Spec 4 "Restore": scan or upload pages, rebuild, decrypt
-- [ ] Mark which requirements get property-based tests
+- [x] Spec 1 "Seal": passphrase encryption of secrets (requirements, design, tasks)
+- [x] Spec 2 "Split": Shamir k-of-n shares across pages
+- [x] Spec 3 "Page": encoding to printable page, damage tolerance, self-describing panel
+- [x] Spec 4 "Restore": scan or upload pages, rebuild, decrypt
+- [x] Mark which requirements get property-based tests (docs/pbt-map.md)
 - [ ] Review specs together, fix gaps, then freeze
 
 ## Phase 2: Core engine and go/no-go gate (Day 2)

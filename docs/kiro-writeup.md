@@ -6,7 +6,7 @@ Add a dated note each time we use a Kiro feature. Be specific and honest about w
 - IDE: installed 2026-11-28.
 
 ## Specs vs vibe coding
-- 2026-11-28: Kiro (spec mode) generated the `seal` requirements, design and tasks from one prompt that referenced the steering files. A review found four real problems (weak 10,000 PBKDF2 iterations, an 8 vs 16 byte salt mismatch, a requirement that contradicted the integrity check, and an error message split that the math cannot support). One Kiro correction round only fixed a typo, so the remaining corrections were applied by hand with Claude Code to save Kiro credits. Lesson: specs surface design mistakes before any code exists, but vague follow-up prompts get partially applied.
+- 2026-11-28: Kiro (spec mode) generated the `seal` requirements, design and tasks from one prompt that referenced the steering files. A review found four real problems (weak 10,000 PBKDF2 iterations, an 8 vs 16 byte salt mismatch, a requirement that contradicted the integrity check, and an error message split that the math cannot support). Kiro then verified the corrected spec line by line (iterations, salt size, openssl flags, single error message) and reported PASS on all checks plus two cosmetic nits. Lesson: specs surface design mistakes before any code exists, and asking Kiro to audit its own spec against a checklist catches leftovers.
 
 ## Steering
 Drafted `product.md`, `tech.md`, `security.md`, `style.md` in `.kiro/steering/` on 2026-11-28.
