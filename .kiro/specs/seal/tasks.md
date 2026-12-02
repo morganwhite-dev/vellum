@@ -7,7 +7,7 @@ Twelve tasks to implement the Seal module from scaffolding through property-base
 ## Tasks
 
 - [ ] 1. Scaffold module files and types
-  - Create `src/seal/errors.ts` with `WrongPassphraseError` and `CorruptPageError` classes, each with a `userMessage` field holding the plain-language message strings from the design.
+  - Create `src/seal/errors.ts` with `WrongPassphraseError` and `CorruptPageError` classes, each with a `userMessage` field holding the plain-language message string from the design.
   - Create `src/seal/format.ts` with Integrity_Wrapper constants (`MAGIC = "VLM1"`, `HEADER_SIZE = 40`), `wrapSecret(secret: Uint8Array): Uint8Array`, and `unwrapSecret(plaintext: Uint8Array): Uint8Array` (throws on bad magic, length mismatch, checksum mismatch).
   - Create `src/seal/crypto.ts` with `deriveKeyAndIv(passphrase: string, salt: Uint8Array): Promise<{ key: CryptoKey; iv: Uint8Array }>` using PBKDF2-SHA256, 600,000 iterations, 48-byte output (key = bytes 0–31, IV = bytes 32–47).
   - Create `src/seal/envelope.ts` with `packEnvelope(salt: Uint8Array, ciphertext: Uint8Array): Uint8Array` and `unpackEnvelope(envelope: Uint8Array): { salt: Uint8Array; ciphertext: Uint8Array }` (throws `CorruptPageError` on bad magic or insufficient length).
@@ -51,7 +51,7 @@ Twelve tasks to implement the Seal module from scaffolding through property-base
   - Test: both error classes carry the identical single message, which contains the word "passphrase" and does not contain "padding", "PBKDF2", "block size" or "decryption".
   - Test: neither message leaks placeholder values from test inputs.
 
-- [ ] 10. Write integration test: OpenSSL interop (Req 4.1, 4.2)
+- [ ] 10. Write integration test: OpenSSL interop (Req 4.1)
   - File: `tests/seal/openssl.integration.test.ts`
   - Test: encrypt the fake email recovery codes from `data/sample-secrets.json` with `seal`, pipe the bytes to `openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000`, strip the 40-byte Integrity_Wrapper header, and assert the rest matches the original text.
   - Skip gracefully if the `openssl` binary is not present on the host.

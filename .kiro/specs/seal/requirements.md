@@ -11,7 +11,7 @@ Seal is the passphrase encryption core of Vellum. It encrypts a user's secrets (
 - **Passphrase**: A user-chosen string used to derive the encryption key.
 - **Ciphertext_Envelope**: The binary output of encryption, in OpenSSL format: `Salted__` magic (8 bytes) + 8-byte random salt + AES-256-CBC ciphertext.
 - **OpenSSL_Format**: The wire format target: `Salted__` header, PBKDF2-SHA256 key derivation, AES-256-CBC encryption, matching `openssl enc -aes-256-cbc -pbkdf2`, but with 600,000 PBKDF2 iterations instead of OpenSSL's 10,000 default, so the `-iter 600000` option is required when decrypting with the `openssl` command.
-- **Integrity_Wrapper**: A JSON structure prepended to the plaintext before encryption, containing a byte-length field and a SHA-256 checksum, so a wrong passphrase or corruption is detected on decryption.
+- **Integrity_Wrapper**: A binary 40-byte header (magic VLM1, 4-byte big-endian length, 32-byte SHA-256 checksum) prepended to the plaintext before encryption, so a wrong passphrase or corruption is detected on decryption.
 - **WebCrypto**: The browser's built-in cryptography API (`crypto.subtle`).
 - **Fake_Data**: The obviously fake secrets in `data/sample-secrets.json`, the only Secret values allowed in tests.
 
