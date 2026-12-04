@@ -8,6 +8,7 @@ import { initMascots, miniLantern } from "./mascots";
 import { initIcons } from "./icons";
 import { initRain, mask, scramble } from "./effects";
 import { makeWizard } from "./wizard";
+import { suggestPassphrase } from "./words";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const enc = new TextEncoder();
@@ -66,6 +67,16 @@ for (const b of Array.from(document.querySelectorAll<HTMLButtonElement>("[data-t
     input.type = show ? "text" : "password"; b.textContent = show ? "Hide" : "Show"; b.setAttribute("aria-pressed", String(show));
   };
 }
+
+$("suggest").onclick = () => {
+  const input = $<HTMLInputElement>("pass");
+  input.value = suggestPassphrase(6);
+  const eye = document.querySelector<HTMLButtonElement>('[data-toggle="pass"]')!;
+  if (input.type === "password") eye.click();
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+  $("pass-meter-text").textContent = "Write these words on paper now, in this order, and keep that paper somewhere other than your backup pages.";
+  input.focus();
+};
 
 // passphrase meter: a gentle length nudge, not a security guarantee
 function inkWell() {

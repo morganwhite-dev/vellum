@@ -536,3 +536,13 @@ details.paste button { margin-top: 12px; }
 @keyframes cam-nudge { 0%, 100% { box-shadow: 6px 6px 0 var(--ink); } 50% { box-shadow: 0 0 0 6px var(--lime), 6px 6px 0 var(--ink); } }
 
 .camhint { margin: 10px 0 0; padding: 10px 14px; font: 700 1rem/1.4 var(--body); color: var(--ink); background: var(--lime); border: 3px solid var(--ink); }
+
+.suggest { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 14px 0 6px; }
+.suggest .hint { flex: 1 1 220px; margin: 0; }
+@media (max-width: 640px) {
+  .masthead .tag, .masthead .signs, .masthead .kicker { display: none; }
+  .masthead { padding-top: 64px; padding-bottom: 6px; }
+  .masthead .wordmark { max-height: 64px; width: auto; }
+  .privacy { margin-bottom: 18px; }
+  .pick { margin-top: 0; }
+}
