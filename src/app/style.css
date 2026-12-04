@@ -170,6 +170,10 @@ video[hidden] { display: none; }
 details.paste { margin: 8px 0; padding: 4px 10px 10px; border: 1px solid rgba(138, 100, 22, .5); border-radius: 8px; background: rgba(255, 250, 236, .45); }
 details.paste summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 700; color: var(--blood); }
 details.paste button { margin-top: 8px; }
+details.paste summary { list-style: none; } details.paste summary::-webkit-details-marker { display: none; }
+details.paste summary::before { content: ""; flex: none; margin-right: 10px; border: 6px solid transparent; border-left: 9px solid currentColor; border-right: 0; transition: transform .2s; }
+details.paste[open] summary::before { transform: rotate(90deg); }
+#unlockbtn { margin-top: 14px; }
 .demo-corner { margin: 12px 0; padding: 10px 12px; border: 1.5px dashed var(--blood); border-radius: 8px; background: rgba(110, 20, 35, .06); }
 .demo-corner .hint { margin-top: 0; }
 #progress { min-height: 3em; }
@@ -180,7 +184,7 @@ details.paste button { margin-top: 8px; }
 .ribbon { position: relative; height: 22px; margin-top: 6px; background: rgba(36, 23, 16, .16); box-shadow: inset 0 2px 3px rgba(0, 0, 0, .3); clip-path: polygon(0 0, 100% 0, calc(100% - 11px) 50%, 100% 100%, 0 100%); }
 .ribbon i { display: block; height: 100%; min-width: 0; background: repeating-linear-gradient(90deg, transparent 0 9px, rgba(232, 200, 112, .55) 9px 11px), linear-gradient(var(--blood2), var(--blood)); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .25); animation: fill .9s cubic-bezier(.3, .8, .3, 1) both; }
 .grp.done .ribbon i { background: repeating-linear-gradient(90deg, transparent 0 9px, rgba(255, 255, 255, .35) 9px 11px), linear-gradient(#f2d98c, #c9972f); }
-.grp.done .grp-top::after { content: "complete"; order: 3; font: italic 700 .8rem var(--display); color: var(--gold-deep); }
+.grp.done .grp-top small::after { content: " \00b7  complete"; font-style: italic; font-weight: 700; color: var(--gold-deep); }
 
 /* revealed secret: dark panel, ghostly glow */
 #result { position: relative; margin: 6px 0; padding: 14px; border-radius: 12px; color: #f3ead2; background: radial-gradient(ellipse at 50% 0, #2c1d12, #140c07); border: 1px solid #5b4630; overflow: hidden; box-shadow: 0 0 18px 2px rgba(191, 240, 212, .22); }
