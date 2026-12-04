@@ -88,6 +88,8 @@ h1 { margin: 0; line-height: 0; transform: rotate(-2.2deg); transform-origin: 0 
   transition: transform .1s, box-shadow .1s;
 }
 .tabs button:nth-child(1) { transform: rotate(-1deg); } .tabs button:nth-child(2) { transform: rotate(1deg); }
+.pick { margin: 0 0 8px; font: 800 .9rem var(--sign); letter-spacing: .12em; text-transform: uppercase; color: var(--lime); }
+.or { align-self: center; font: 900 1.1rem var(--sign); color: var(--paper); text-transform: uppercase; }
 .tabs button:hover { background: var(--ink); }
 .tabs button.on { background: var(--pumpkin); color: var(--ink); box-shadow: 5px 5px 0 var(--lime); }
 .tab-n { display: inline-grid; place-items: center; flex: none; width: 1.6em; height: 1.6em; background: var(--paper); color: var(--ink); border: 2px solid var(--ink); font-size: .95em; }

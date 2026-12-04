@@ -67,9 +67,11 @@
   </ol>
 </section>
 
-<nav class="tabs" role="tablist" aria-label="What would you like to do?">
-  <button id="tab-make" class="on" role="tab" aria-selected="true" aria-controls="make"><span class="tab-n">1</span> Make a backup</button>
-  <button id="tab-restore" role="tab" aria-selected="false" aria-controls="restore" tabindex="-1"><span class="tab-n">2</span> Restore a backup</button>
+<p class="pick" id="pick">What do you want to do? Pick one.</p>
+<nav class="tabs" role="tablist" aria-labelledby="pick">
+  <button id="tab-make" class="on" role="tab" aria-selected="true" aria-controls="make">Make a new backup</button>
+  <span class="or" aria-hidden="true">or</span>
+  <button id="tab-restore" role="tab" aria-selected="false" aria-controls="restore" tabindex="-1">Open an existing backup</button>
 </nav>
 
 <div id="app">
@@ -193,7 +195,7 @@
   <div id="sheets"></div>
   <div class="actions" id="make-actions" hidden>
     <button id="print" class="primary" type="button" hidden>Print these pages</button>
-    <p class="hint small">Print on plain paper, black ink, no scaling. Then use tab 2 to check that it works before you trust it.</p>
+    <p class="hint small">Print on plain paper, black ink, no scaling. Then switch to "Open an existing backup" at the top to check that it works before you trust it.</p>
   </div>
 </main>
 
