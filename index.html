@@ -49,13 +49,23 @@
       <div class="vsign vs-a"><span>紙の蘇り</span></div>
       <div class="vsign vs-b"><span>ヴェラム</span></div>
     </div>
-    <p class="tag">Back up your digital secrets on paper. Locked with a passphrase, spread across pages, readable in thirty years.</p>
+    <p class="tag">Back up a secret on paper. It is locked with a passphrase, spread over a few pages if you like, and still readable in thirty years.</p>
   </div>
 </header>
 <p class="privacy" id="privacy">
   <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M10 1.8 3.5 4.3v5c0 4 2.7 7.2 6.5 8.9 3.8-1.7 6.5-4.9 6.5-8.9v-5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m6.9 10 2.2 2.2 4-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg>
   <span><strong>Nothing leaves this browser.</strong> No uploads, no accounts, works offline. Use fake data to try it.</span>
 </p>
+
+<section class="how" aria-labelledby="howh">
+  <h2 id="howh" class="how-title">How it works</h2>
+  <ol class="how-list">
+    <li><span class="ic" data-icon="lock"></span><b>Lock</b><span>Your secret is scrambled with a passphrase only you know.</span></li>
+    <li><span class="ic" data-icon="split"></span><b>Split</b><span>Spread it over a few pages. Any 2 of 3 can unlock it.</span></li>
+    <li><span class="ic" data-icon="print"></span><b>Print</b><span>Each page is a sheet of small squares, called pieces.</span></li>
+    <li><span class="ic" data-icon="repair"></span><b>Restore</b><span>Scan the pages back in. Torn or stained pieces are rebuilt from the spares.</span></li>
+  </ol>
+</section>
 
 <nav class="tabs" role="tablist" aria-label="What would you like to do?">
   <button id="tab-make" class="on" role="tab" aria-selected="true" aria-controls="make"><span class="tab-n">1</span> Make a backup</button>
@@ -67,36 +77,36 @@
 
   <section class="step" aria-labelledby="s1h">
     <span class="vtag" aria-hidden="true">秘密</span>
-    <h2 id="s1h"><span class="num" aria-hidden="true">1</span> <span><span class="sr">Step 1: </span>Write the secret</span></h2>
+    <h2 id="s1h"><span class="num" aria-hidden="true">1</span><span class="ic" data-icon="pencil"></span><span><span class="sr">Step 1: </span>Write the secret</span></h2>
     <p class="hint">A seed phrase, recovery codes, the Wi-Fi password to the shed. It stays in this tab.</p>
     <label for="secret" class="lbl">The secret</label>
-    <textarea id="secret" rows="4" spellcheck="false" autocomplete="off" placeholder="Type or paste it here, quill optional."></textarea>
+    <textarea id="secret" rows="4" spellcheck="false" autocomplete="off" placeholder="Type or paste it here."></textarea>
     <button id="sample" class="ghost" type="button">Use a fake sample</button>
   </section>
 
   <section class="step" aria-labelledby="s2h">
     <span class="vtag" aria-hidden="true">合言葉</span>
-    <h2 id="s2h"><span class="num" aria-hidden="true">2</span> <span><span class="sr">Step 2: </span>Choose a passphrase</span></h2>
-    <p class="hint">This is the lock. We never store it, so if it is forgotten, the pages are just pretty squares.</p>
+    <h2 id="s2h"><span class="num" aria-hidden="true">2</span><span class="ic" data-icon="key"></span><span><span class="sr">Step 2: </span>Choose a passphrase</span></h2>
+    <p class="hint">This is the key to your backup. Vellum never stores it, so if you forget it, the pages are just pretty squares.</p>
     <label for="pass" class="lbl">Passphrase</label>
     <div class="pw">
       <input id="pass" type="password" autocomplete="off" spellcheck="false" aria-describedby="pass-meter-text" />
       <button type="button" class="eye ghost" data-toggle="pass" aria-controls="pass" aria-pressed="false">Show</button>
     </div>
     <div class="well" aria-hidden="true"><i id="pass-fill"></i></div>
-    <p id="pass-meter-text" class="hint small">Longer is better. A few random words beats one clever word.</p>
+    <p id="pass-meter-text" class="hint small">Longer is better. A few random words beat one clever word.</p>
   </section>
 
   <section class="step" aria-labelledby="s3h">
     <span class="vtag" aria-hidden="true">分割</span>
-    <h2 id="s3h"><span class="num" aria-hidden="true">3</span> <span><span class="sr">Step 3: </span>Spread it across pages <em>(optional)</em></span></h2>
-    <p class="hint">One page is simple. Several pages mean a coffee spill, a fire or a lost folder will not end you.</p>
-    <label class="switch"><input type="checkbox" id="dosplit" /><span class="track" aria-hidden="true"><i></i></span> <span>Split it across several pages</span></label>
+    <h2 id="s3h"><span class="num" aria-hidden="true">3</span><span class="ic" data-icon="pages"></span><span><span class="sr">Step 3: </span>Spread it over several pages <em>(optional)</em></span></h2>
+    <p class="hint">One page is simple, but if you lose it the backup is gone. Several pages mean a coffee spill, a fire or a lost folder will not end you.</p>
+    <label class="switch"><input type="checkbox" id="dosplit" /><span class="track" aria-hidden="true"><i></i></span> <span>Use several pages</span></label>
     <div id="splitopts" hidden>
       <div class="kn">
-        <label class="num-field" for="k">Pages needed<input id="k" type="number" min="2" max="9" value="2" inputmode="numeric" /></label>
+        <label class="num-field" for="k">Pages needed to unlock<input id="k" type="number" min="2" max="9" value="2" inputmode="numeric" /></label>
         <span class="of" aria-hidden="true">of</span>
-        <label class="num-field" for="n">Pages made<input id="n" type="number" min="2" max="9" value="3" inputmode="numeric" /></label>
+        <label class="num-field" for="n">Pages to print<input id="n" type="number" min="2" max="9" value="3" inputmode="numeric" /></label>
       </div>
     </div>
     <div class="viz" id="splitviz" aria-hidden="true"></div>
@@ -105,7 +115,7 @@
 
   <div class="sealrow">
     <span class="seal-k" aria-hidden="true">封印</span>
-    <button id="go" class="primary big" type="button">Stamp the seal</button>
+    <button id="go" class="primary big" type="button">Seal it and make my pages</button>
   </div>
 
   <div id="seal-stage" class="stage" hidden aria-hidden="true">
@@ -133,16 +143,43 @@
         <text x="134" y="136" text-anchor="middle" font-size="38" font-weight="900" fill="#f3e9d2" font-family="'Hiragino Mincho ProN','Yu Mincho','Noto Serif CJK JP',serif">封</text>
       </g>
     </svg>
-    <span class="stage-cap" aria-hidden="true"><b class="cap-a">Writing the charm</b><b class="cap-b">Sealed</b></span>
+    <span class="stage-cap" aria-hidden="true"><b class="cap-a">Writing your page</b><b class="cap-b">Sealed</b></span>
   </div>
 
   <p id="make-msg" class="msg" role="status" aria-live="polite"></p>
 
-  <h2 id="sheets-title" class="desk-title" hidden>Your charms, fresh off the press</h2>
+  <section id="explainer" class="explain" hidden aria-labelledby="exh">
+    <h2 id="exh" class="desk-title">What am I looking at?</h2>
+    <div class="ex-grid">
+      <svg class="ex-sheet" viewBox="0 0 290 252" aria-hidden="true" focusable="false">
+        <defs>
+          <pattern id="exq1" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="#fff"/><rect width="7" height="7" fill="#000"/><rect x="9" y="4" width="4" height="4" fill="#000"/><rect x="3" y="9" width="5" height="4" fill="#000"/><rect x="10" y="10" width="4" height="4" fill="#000"/></pattern>
+          <pattern id="exq2" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="#fff"/><rect x="7" y="0" width="7" height="6" fill="#000"/><rect x="2" y="5" width="4" height="5" fill="#000"/><rect x="8" y="9" width="6" height="5" fill="#000"/><rect x="0" y="11" width="3" height="3" fill="#000"/></pattern>
+        </defs>
+        <rect x="8" y="6" width="218" height="240" fill="#fff" stroke="#0d0907" stroke-width="3"/>
+        <rect x="20" y="16" width="120" height="8" fill="#000"/><rect x="20" y="28" width="170" height="5" fill="#888"/>
+        <g stroke="#000" stroke-width="2">
+          <rect x="22" y="44" width="56" height="56" fill="url(#exq1)"/><rect x="90" y="44" width="56" height="56" fill="url(#exq2)"/><rect id="ex-p" x="158" y="44" width="56" height="56" fill="url(#exq1)"/>
+          <rect x="22" y="116" width="56" height="56" fill="url(#exq2)"/><rect x="90" y="116" width="56" height="56" fill="url(#exq1)"/><rect id="ex-s" x="158" y="116" width="56" height="56" fill="url(#exq2)" stroke-dasharray="5 3"/>
+        </g>
+        <g font-family="Courier New, monospace" font-size="10" font-weight="700" fill="#000"><text x="22" y="112">Piece 1</text><text x="90" y="112">Piece 2</text><text x="158" y="112">Piece 3</text><text x="22" y="184">Piece 4</text><text x="90" y="184">Piece 5</text><text x="158" y="184">Spare 1</text></g>
+        <rect x="20" y="196" width="194" height="40" fill="none" stroke="#000" stroke-width="2"/><path d="M28 207h178M28 217h150M28 227h164" stroke="#555" stroke-width="3"/>
+        <g stroke="#0d0907" stroke-width="3" fill="none"><path d="M248 72H218"/><path d="M248 144H218"/><path d="M248 216H230"/></g>
+        <g fill="#c8102e" stroke="#0d0907" stroke-width="3"><circle cx="262" cy="72" r="15"/><circle cx="262" cy="144" r="15"/><circle cx="262" cy="216" r="15"/></g>
+        <g fill="#f3e9d2" font-family="Impact, Arial Narrow, sans-serif" font-size="20" text-anchor="middle"><text x="262" y="79">1</text><text x="262" y="151">2</text><text x="262" y="223">3</text></g>
+      </svg>
+      <ol class="ex-list">
+        <li><b aria-hidden="true">1</b><div><strong>A piece.</strong> One piece of your page. A normal phone camera will show gibberish, that is fine. Vellum reads it.</div></li>
+        <li><b aria-hidden="true">2</b><div><strong>A spare piece.</strong> Spares let Vellum rebuild a piece that gets torn or stained.</div></li>
+        <li><b aria-hidden="true">3</b><div><strong>The how-to panel.</strong> Instructions for whoever finds this page in 30 years.</div></li>
+      </ol>
+    </div>
+  </section>
+  <h2 id="sheets-title" class="desk-title" hidden>Your pages, fresh off the press</h2>
   <div id="sheets"></div>
   <div class="actions" id="make-actions" hidden>
     <button id="print" class="primary" type="button" hidden>Print these pages</button>
-    <p class="hint small">Print on plain paper, black ink, no scaling. Then try tab 2 to prove it works before you trust it.</p>
+    <p class="hint small">Print on plain paper, black ink, no scaling. Then use tab 2 to check that it works before you trust it.</p>
   </div>
 </main>
 
@@ -150,8 +187,8 @@
 
   <section class="step" aria-labelledby="r1h">
     <span class="vtag" aria-hidden="true">集める</span>
-    <h2 id="r1h"><span class="num" aria-hidden="true">1</span> <span><span class="sr">Step 1: </span>Lay the pages on the desk</span></h2>
-    <p class="hint">Scan, upload or paste. Any order, repeats are fine. Smudged or missing pieces are rebuilt from the spares.</p>
+    <h2 id="r1h"><span class="num" aria-hidden="true">1</span><span class="ic" data-icon="scan"></span><span><span class="sr">Step 1: </span>Add your pages</span></h2>
+    <p class="hint">Scan them with the camera, upload photos, or paste text. Any order is fine and repeats are ignored. Torn or stained pieces are rebuilt from the spares.</p>
     <div class="row">
       <button id="cam" type="button">Scan with camera</button>
       <label class="btn alt" id="files-label">Upload photos <input id="files" type="file" accept="image/*" multiple /></label>
@@ -159,22 +196,22 @@
     <video id="video" playsinline muted hidden aria-label="Camera view for scanning pages"></video>
     <details class="paste">
       <summary>Or paste text from a damaged page</summary>
-      <label for="paste" class="lbl">Piece text</label>
-      <textarea id="paste" rows="3" spellcheck="false" placeholder="Paste one or more pieces here."></textarea>
+      <label for="paste" class="lbl">Text from the pieces</label>
+      <textarea id="paste" rows="3" spellcheck="false" placeholder="Paste the text of one or more pieces here."></textarea>
       <button id="addpaste" class="ghost" type="button">Add pasted text</button>
     </details>
     <div class="demo-corner">
-      <p class="hint small"><strong>Demo corner.</strong> Smudges one piece on every page of the backup you just made and loses another, then watch the spare pieces rebuild them. One click.</p>
+      <p class="hint small"><strong>Demo corner.</strong> Smudges one piece on every page of the backup you just made and loses another, then watches the spares rebuild them. One click.</p>
       <button id="demo" class="ghost" type="button">Simulate damage (demo)</button>
     </div>
-    <h3 class="sub">On the desk so far</h3>
-    <div id="progress"><p class="empty">Nothing here yet. The alley is quiet, the lanterns are patient.</p></div>
+    <h3 class="sub">Pages found so far</h3>
+    <div id="progress"><p class="empty">Nothing here yet. Add a page above and it will show up here.</p></div>
   </section>
 
   <section class="step" aria-labelledby="r2h">
     <span class="vtag" aria-hidden="true">解封</span>
-    <h2 id="r2h"><span class="num" aria-hidden="true">2</span> <span><span class="sr">Step 2: </span>Break the seal</span></h2>
-    <p id="unlock-hint" class="hint">Locked for now. Once every piece is here, a passphrase box will appear.</p>
+    <h2 id="r2h"><span class="num" aria-hidden="true">2</span><span class="ic" data-icon="unlock"></span><span><span class="sr">Step 2: </span>Unlock the secret</span></h2>
+    <p id="unlock-hint" class="hint">Locked for now. When all the pages you need are here, a passphrase box appears.</p>
     <div id="unlock" hidden>
       <label for="rpass" class="lbl">Passphrase</label>
       <div class="pw">
@@ -188,7 +225,7 @@
 
   <section class="step" aria-labelledby="r3h">
     <span class="vtag" aria-hidden="true">蘇り</span>
-    <h2 id="r3h"><span class="num" aria-hidden="true">3</span> <span><span class="sr">Step 3: </span>Read it, then forget you did</span></h2>
+    <h2 id="r3h"><span class="num" aria-hidden="true">3</span><span class="ic" data-icon="ghost"></span><span><span class="sr">Step 3: </span>Read it, then forget you did</span></h2>
     <div id="result" hidden>
       <span class="mascot yurei" data-mascot="yurei" aria-hidden="true"></span>
       <p class="risen"><span class="risen-k" aria-hidden="true">蘇</span> The page has risen.</p>
@@ -197,10 +234,10 @@
         <button id="reveal" type="button" aria-pressed="false">Tap to reveal</button>
         <button id="wipe" class="ghost" type="button">Wipe from screen</button>
       </div>
-      <div class="burn" aria-hidden="true"><i id="burnbar"></i></div>
-      <p class="hint small burn-note"><span id="burnsec" aria-hidden="true"></span> The page burns itself off the screen in a minute. Copy nothing you do not have to.</p>
+      <div class="burn-row" aria-hidden="true"><span class="ic flame" id="burnflame" data-icon="flame"></span><div class="burn"><i id="burnbar"></i></div></div>
+      <p class="hint small burn-note"><span id="burnsec" aria-hidden="true"></span> The secret wipes itself from the screen in a minute. Copy it only if you have to.</p>
     </div>
-    <p id="result-empty" class="hint"><span class="mascot yurei idle" data-mascot="yurei" aria-hidden="true"></span> Your secret will rise here once it is unlocked.</p>
+    <p id="result-empty" class="hint">Your secret will rise here once it is unlocked.</p>
   </section>
 </main>
 </div>

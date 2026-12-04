@@ -5,6 +5,7 @@ import { Collector } from "../restore/collector";
 import { encodeChunks, parseChunk, randomSetId, toHex } from "../page/chunks";
 import { scanFile, scanVideoFrame } from "./scan";
 import { initMascots, miniLantern } from "./mascots";
+import { initIcons } from "./icons";
 import { burst, initRain, mask, scramble } from "./effects";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -14,8 +15,26 @@ const PER_SHEET = 12;
 let lastChunks: string[] = [];
 
 const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-initMascots(); initRain(document.getElementById("rain"));
+initMascots(); initIcons(); initRain(document.getElementById("rain"));
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+const plural = (n: number, one: string, many = one + "s") => `${n} ${n === 1 ? one : many}`;
+/** Turn any engine error into one plain sentence (engine messages stay untouched). */
+function friendly(e: unknown): string {
+  const err = e as { name?: string; message?: string; userMessage?: string };
+  switch (err.name) {
+    case "NotEnoughPagesError": {
+      const m = /need (\d+) pages.*only (\d+)/.exec(err.message ?? "");
+      return m ? `You need ${m[1]} pages to unlock this backup, and only ${m[2]} ${m[2] === "1" ? "is" : "are"} here. Add more pages above.` : "Some pages are still missing. Add more pages above.";
+    }
+    case "MixedSetsError": return "These pages come from different backups, so they cannot be used together.";
+    case "DuplicateShareError": return "The same page was added twice. Add a different page.";
+    case "DamagedPageError": return "One of the pages is too damaged to read. Try a clearer photo of it.";
+    case "NotASealedPageError": return "That does not look like a Vellum backup.";
+    case "InvalidThresholdError": case "InvalidShareCountError": return "Check step 3: pages needed must be 2 or more, and no more than pages to print (9 at most).";
+    case "RangeError": return "The secret is too long. Keep it under about 100,000 characters.";
+  }
+  return err.userMessage ?? err.message ?? "Something went wrong. Please try again.";
+}
 /** Restart a CSS animation that is keyed on a class. */
 function replay(el: HTMLElement, cls: string) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
 
@@ -51,10 +70,10 @@ for (const b of Array.from(document.querySelectorAll<HTMLButtonElement>("[data-t
 function inkWell() {
   const len = ($("pass") as HTMLInputElement).value.length;
   const [pct, cls, text] =
-    len === 0 ? [0, "", "Longer is better. A few random words beats one clever word."] :
-    len < 8 ? [22, "", "Weak signal. Add a few more words or characters."] :
+    len === 0 ? [0, "", "Longer is better. A few random words beat one clever word."] :
+    len < 8 ? [22, "", "Too short. Add a few more words."] :
     len < 12 ? [50, "mid", "Getting there. Length matters most."] :
-    len < 16 ? [76, "good", "Solid. This would take a determined villain."] :
+    len < 16 ? [76, "good", "Solid. Hard to guess."] :
     [100, "great", "Strong. Remember it, since nobody else can."];
   const well = document.querySelector<HTMLElement>(".well")!;
   well.className = "well " + cls; $("pass-fill").style.width = pct + "%"; $("pass-meter-text").textContent = text;
@@ -76,13 +95,13 @@ function renderSplit() {
     return;
   }
   const ok = Number.isInteger(k) && Number.isInteger(n) && k >= 2 && n <= 9 && k <= n;
-  if (!ok) { viz.innerHTML = ""; note.textContent = "Pages needed must be at least 2, and can not be more than pages made (9 at most)."; return; }
+  if (!ok) { viz.innerHTML = ""; note.textContent = "Pages needed must be at least 2, and no more than pages to print (9 at most)."; return; }
   let h = "";
   for (let i = 1; i <= n; i++) h += `<span class="pg ${i <= k ? "lit" : "lost"}">${i}</span>`;
   viz.innerHTML = h;
   note.textContent = n === k
-    ? `All ${n} pages are needed, so losing even one ends it. Make a spare page if you can.`
-    : `Any ${k} of the ${n} pages unlock it. You can lose ${n - k} (the faded ones) and still be fine.`;
+    ? `Print ${n} pages. You need all ${n} to unlock it, so losing even one ends it. Raise "pages to print" to allow for a lost page.`
+    : `Print ${n} pages. Any ${k} of them unlock the backup, so you can lose ${n - k} (the faded ones) and still be fine.`;
 }
 for (const id of ["dosplit", "k", "n"]) $(id).addEventListener("input", renderSplit);
 renderSplit(); inkWell();
@@ -95,19 +114,33 @@ function qrSvg(text: string): string {
 const esc = (s: string) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]!));
 
 interface PageDef { title: string; chunks: string[]; extra: string }
+/** Plain-text caption per piece: "Piece 3 of 6" for real pieces, "Spare 1 of 2" for spares. */
+function captions(chunks: string[]): { label: string; spare: boolean }[] {
+  const parsed = chunks.map((c) => parseChunk(c));
+  const spares = parsed.filter((c) => c && c.shard >= c.dataCount).length;
+  const pieces = chunks.length - spares;
+  let pi = 0, si = 0;
+  return parsed.map((c) => (c && c.shard >= c.dataCount)
+    ? { label: `Spare ${++si} of ${spares}`, spare: true }
+    : { label: `Piece ${++pi} of ${pieces}`, spare: false });
+}
 function renderSheets(pages: PageDef[]) {
   const out: string[] = [];
   let i = 0;
   for (const p of pages) {
     const sheets = Math.ceil(p.chunks.length / PER_SHEET);
+    const caps = captions(p.chunks);
     for (let s = 0; s < sheets; s++) {
       const part = p.chunks.slice(s * PER_SHEET, (s + 1) * PER_SHEET);
-      out.push(`<div class="sheet-wrap" style="--i:${i++}"><section class="sheet"><h2>${esc(p.title)}: sheet ${s + 1} of ${sheets}</h2>
-<div class="qrs">${part.map((c, j) => `<figure>${qrSvg(c)}<figcaption>${s * PER_SHEET + j + 1}/${p.chunks.length}</figcaption></figure>`).join("")}</div>
-<div class="panel"><strong>How to read this page.</strong> This is an encrypted backup made with Vellum. The squares are QR codes, one piece each. Open Vellum in any browser (it works offline), choose "Restore a backup", and scan or photograph every sheet of this page. They can be in any order. You will need the passphrase. ${p.extra}</div></section></div>`);
+      const head = sheets > 1 ? `${esc(p.title)} · sheet ${s + 1} of ${sheets}` : esc(p.title);
+      out.push(`<div class="sheet-wrap" style="--i:${i++}"><section class="sheet"><h2>${head}</h2>
+<p class="scanhint">Scan with Vellum &gt; Restore, not your normal camera app.</p>
+<div class="qrs">${part.map((c, j) => { const cap = caps[s * PER_SHEET + j]; return `<figure${cap.spare ? ' class="spare"' : ""}>${qrSvg(c)}<figcaption>${cap.label}</figcaption></figure>`; }).join("")}</div>
+<div class="panel"><strong>How to read this page.</strong> This is an encrypted backup made with Vellum. Each square is one piece of the page. Open Vellum in any browser (it works offline), choose "Restore a backup", then scan or photograph every sheet of this page, in any order. You will need the passphrase. ${p.extra}</div></section></div>`);
     }
   }
   $("sheets").innerHTML = out.join("");
+  $("explainer").hidden = false;
   $("sheets-title").hidden = false; $("make-actions").hidden = false; $("print").hidden = false;
 }
 
@@ -119,15 +152,15 @@ $("go").onclick = async () => {
     const secret = ($("secret") as HTMLTextAreaElement).value;
     const pass = ($("pass") as HTMLInputElement).value;
     if (!secret) { $("secret").focus(); throw new Error("Step 1 is empty. Write a secret first (the fake sample is fine)."); }
-    if (!pass) { $("pass").focus(); throw new Error("Step 2 is empty. Choose a passphrase to lock it."); }
+    if (!pass) { $("pass").focus(); throw new Error("Step 2 is empty. Choose a passphrase first."); }
     const sp = splitRead();
     if (sp.on && !(Number.isInteger(sp.k) && Number.isInteger(sp.n) && sp.k >= 2 && sp.n <= 9 && sp.k <= sp.n)) {
-      $("k").focus(); throw new Error("Check step 3: pages needed must be 2 or more, and no more than pages made (9 at most).");
+      $("k").focus(); throw new Error("Check step 3: pages needed must be 2 or more, and no more than pages to print (9 at most).");
     }
     btn.disabled = true; btn.setAttribute("aria-busy", "true");
-    $("sheets").innerHTML = ""; $("sheets-title").hidden = true; $("make-actions").hidden = true;
+    $("sheets").innerHTML = ""; $("explainer").hidden = true; $("sheets-title").hidden = true; $("make-actions").hidden = true;
     stage.hidden = false; stage.className = "stage sealing";
-    msg.textContent = "Writing the charm. Sealing takes a moment on purpose...";
+    msg.textContent = "Sealing your pages. This takes a moment on purpose...";
     if (!reduced()) stage.scrollIntoView({ block: "center", behavior: "smooth" });
     const t0 = performance.now();
     await sleep(30);
@@ -140,14 +173,14 @@ $("go").onclick = async () => {
       for (const s of shares) {
         const chunks = encodeChunks(s.bytes, { setId: toHex(s.setId), kind: "s", k, n, index: s.index });
         lastChunks.push(...chunks);
-        pages.push({ title: `Page ${s.index} of ${n} (any ${k} unlock it)`, chunks, extra: `You need any ${k} of the ${n} pages together.` });
+        pages.push({ title: `Page ${s.index} of ${n}`, chunks, extra: `This backup has ${n} pages. Any ${k} of them together unlock it.` });
       }
     } else {
       const chunks = encodeChunks(envelope, { setId: randomSetId(), kind: "e", k: 0, n: 0, index: 0 });
       lastChunks = chunks;
       const b64 = btoa(String.fromCharCode(...envelope));
-      const extra = envelope.length <= 4096 ? `No app? Decrypt with OpenSSL: save the base64 below to a file, then run <code>base64 -d page.b64 | openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -md sha256</code> and ignore the first 40 bytes of output.<code>${b64}</code>` : "";
-      pages.push({ title: "Backup page", chunks, extra });
+      const extra = envelope.length <= 4096 ? `No Vellum? A technical friend can decrypt it with OpenSSL: save the base64 below to a file, then run <code>base64 -d page.b64 | openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -md sha256</code> and ignore the first 40 bytes of output.<code>${b64}</code>` : "";
+      pages.push({ title: "Your backup page", chunks, extra });
     }
     // let the writing finish, so the stamp lands after it
     if (!reduced()) await sleep(Math.max(0, 1200 - (performance.now() - t0)));
@@ -155,10 +188,11 @@ $("go").onclick = async () => {
     burst(stage);
     renderSheets(pages);
     msg.className = "msg ok";
-    msg.textContent = `Sealed. ${pages.length} page${pages.length > 1 ? "s" : ""}, ${lastChunks.length} QR codes. Print them, or test restoring from tab 2.`;
+    const spareCount = lastChunks.filter((c) => { const k = parseChunk(c); return k && k.shard >= k.dataCount; }).length;
+    msg.textContent = `Sealed. ${plural(pages.length, "page")} made, ${plural(lastChunks.length, "piece")} in all (${spareCount} of them spares). Print them, then use tab 2 to check they work.`;
   } catch (e) {
     stage.hidden = true; stage.className = "stage";
-    msg.className = "msg err"; msg.textContent = (e as Error).message;
+    msg.className = "msg err"; msg.textContent = friendly(e);
   } finally { btn.disabled = false; btn.removeAttribute("aria-busy"); }
 };
 $("print").onclick = () => window.print();
@@ -171,29 +205,29 @@ function note(t: string, cls = "") { rmsg.className = "msg " + cls; rmsg.textCon
 async function refresh() {
   const st = col.c.status();
   if (!st.length) {
-    $("progress").innerHTML = `<p class="empty">${miniLantern(false)} Nothing readable yet. Try another photo, or paste the text of a piece.</p>`;
+    $("progress").innerHTML = `<p class="empty">${miniLantern(false)} Could not read anything yet. Try a sharper photo, or paste the text of a piece.</p>`;
     $("unlock").hidden = true; $("unlock-hint").hidden = false;
     return;
   }
   const need = col.c.needed();
   $("progress").innerHTML = st.map((g) => {
     const pct = Math.round((g.received / g.total) * 100);
-    const name = g.kind === "e" ? "Backup page" : `Page ${g.index}`;
+    const name = g.kind === "e" ? "Your page" : `Page ${g.index}`;
     const cells = Math.min(g.total, 48); const lit = Math.round((g.received / g.total) * cells);
     let seg = ""; for (let i = 0; i < cells; i++) seg += `<i${i < lit ? ` class="on" style="--i:${i}"` : ""}></i>`;
-    return `<div class="grp${g.complete ? " done" : ""}"><div class="grp-top"><span class="gname">${miniLantern(g.complete)}${name}</span><small>${g.received} of ${g.total} pieces${g.repaired ? " · damaged pieces rebuilt" : ""}</small></div><div class="seg" role="progressbar" aria-label="${name}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}">${seg}</div></div>`;
+    return `<div class="grp${g.complete ? " done" : ""}"><div class="grp-top"><span class="gname">${miniLantern(g.complete)}${name}</span>${g.complete ? `<span class="badge">Complete</span>` : ""}</div><p class="grp-stat">${g.received} of ${g.total} pieces found${g.repaired ? " · damaged pieces rebuilt from spares" : ""}</p><div class="seg" role="progressbar" aria-label="${name}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}">${seg}</div></div>`;
   }).join("");
   if (need.mixed) { note("These pages are from different backups and cannot be combined.", "err"); return; }
-  if (need.kind === "s") note(`${need.have} of ${need.need} pages complete.`);
-  const envelope = await col.c.rebuild().catch((e) => { note((e as Error).message, "err"); return null; });
+  if (need.kind === "s") note(`${need.have} of ${need.need} pages complete so far.`);
+  const envelope = await col.c.rebuild().catch((e) => { note(friendly(e), "err"); return null; });
   $("unlock").hidden = !envelope; $("unlock-hint").hidden = !!envelope;
-  if (envelope) note("Everything needed is here. Enter the passphrase.", "ok");
+  if (envelope) note("All the pages you need are here. Enter the passphrase to unlock.", "ok");
 }
 
 function addTexts(texts: string[]) {
   let added = 0, dup = 0, bad = 0;
   for (const t of texts) { const r = col.c.add(t); if (r === "added") added++; else if (r === "duplicate") dup++; else bad++; }
-  note(`${added} new, ${dup} already had, ${bad} unreadable.`, bad && !added ? "err" : "");
+  note(`${plural(added, "new piece")} added. ${dup} already seen, ${bad} could not be read.`, bad && !added ? "err" : "");
   return refresh();
 }
 
@@ -201,7 +235,7 @@ $("files").onchange = async (e) => {
   const input = e.target as HTMLInputElement;
   const files = Array.from(input.files ?? []);
   input.value = "";
-  note("Reading images...");
+  note("Reading your photos...");
   for (const f of files) await addTexts(await scanFile(f));
 };
 $("addpaste").onclick = () => addTexts(($("paste") as HTMLTextAreaElement).value.split(/\s+/).filter(Boolean));
@@ -215,7 +249,7 @@ $("cam").onclick = async () => {
     v.srcObject = stream; v.hidden = false; await v.play(); cam.textContent = "Stop camera";
     const cv = document.createElement("canvas");
     timer = window.setInterval(() => { if (v.videoWidth) { const t = scanVideoFrame(v, cv); if (t.length) addTexts(t); } }, 400);
-  } catch { note("Camera not available. Upload photos or paste text instead.", "err"); cam.textContent = "Scan with camera"; }
+  } catch { note("The camera is not available. Upload photos or paste text instead.", "err"); cam.textContent = "Scan with camera"; }
 };
 
 $("demo").onclick = async () => {
@@ -235,7 +269,7 @@ $("demo").onclick = async () => {
     else kept.push(t);
   }
   await addTexts(kept);
-  note(`Simulated a damaged print: ${damaged} pieces were smudged or missed, and the spare pieces rebuilt them. Enter the passphrase.`, "ok");
+  note(`Demo done: ${plural(damaged, "piece")} ${damaged === 1 ? "was" : "were"} smudged or lost, and Vellum rebuilt ${damaged === 1 ? "it" : "them"} from the spares. Enter the passphrase.`, "ok");
 };
 
 let wipeTimer = 0, countTimer = 0, cancelScramble = () => {};
@@ -259,26 +293,26 @@ $("unlockbtn").onclick = async () => {
   const btn = $<HTMLButtonElement>("unlockbtn");
   try {
     const env = await col.c.rebuild();
-    if (!env) throw new Error("Not all pieces are here yet.");
+    if (!env) throw new Error("Not all the pages you need are here yet.");
     btn.disabled = true;
-    note("Breaking the seal...");
+    note("Unlocking...");
     await new Promise((r) => setTimeout(r, 30));
     const secret = await unseal(env, ($("rpass") as HTMLInputElement).value);
     secretText = new TextDecoder().decode(secret);
     showMasked();
     $("result").hidden = false; $("result-empty").hidden = true;
-    replay($("result"), "rise"); replay($("burnbar"), "go");
+    replay($("result"), "rise"); replay($("burnbar"), "go"); replay($("burnflame"), "go");
     note("Unlocked. The page has risen. Tap reveal to read it.", "ok");
     clearTimeout(wipeTimer); wipeTimer = window.setTimeout(wipe, WIPE_MS); startCountdown();
     $("result").scrollIntoView({ block: "nearest", behavior: reduced() ? "auto" : "smooth" });
-  } catch (e) { note((e as { userMessage?: string }).userMessage ?? (e as Error).message, "err"); }
+  } catch (e) { note(friendly(e), "err"); }
   finally { btn.disabled = false; }
 };
 function wipe() {
   clearTimeout(wipeTimer); clearInterval(countTimer); cancelScramble();
   secretText = "";
   $("plain").textContent = ""; $("plain").classList.remove("show");
-  $("result").hidden = true; $("result").classList.remove("rise"); $("burnbar").classList.remove("go"); $("result-empty").hidden = false;
+  $("result").hidden = true; $("result").classList.remove("rise"); $("burnbar").classList.remove("go"); $("burnflame").classList.remove("go"); $("result-empty").hidden = false;
   ($("rpass") as HTMLInputElement).value = "";
 }
 $("reveal").onclick = () => {
@@ -289,4 +323,4 @@ $("reveal").onclick = () => {
   cancelScramble();
   cancelScramble = scramble(p, secretText, 900, () => { p.removeAttribute("aria-busy"); p.removeAttribute("aria-label"); });
 };
-$("wipe").onclick = () => { wipe(); note("Wiped. The page is gone from the screen."); };
+$("wipe").onclick = () => { wipe(); note("Wiped. The secret is gone from the screen."); };
