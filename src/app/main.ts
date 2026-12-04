@@ -395,7 +395,18 @@ function takeHash() {
   if (!m) return;
   history.replaceState(null, "", location.pathname + location.search);
   tab("restore");
-  void addTexts([m[1]]).then(() => { if ($("unlock").hidden) note("Piece added from your camera. Scan the next square, or come back here when you have them all."); });
+  void addTexts([m[1]]).then(() => {
+    const g = col.c.status()[0];
+    if ($("unlock").hidden) {
+      note(g ? `Got it: ${g.received} of ${g.total} pieces. Tap "Scan with camera" below and sweep it across the rest of the squares, or scan them one by one with your phone camera.` : "Piece added.");
+      const cam = $("cam");
+      cam.scrollIntoView({ block: "center", behavior: reduced() ? "auto" : "smooth" });
+      cam.classList.remove("nudge"); void cam.offsetWidth; cam.classList.add("nudge");
+    } else {
+      $("rpass").scrollIntoView({ block: "center", behavior: reduced() ? "auto" : "smooth" });
+      ($("rpass") as HTMLInputElement).focus({ preventScroll: true });
+    }
+  });
 }
 window.addEventListener("hashchange", takeHash);
 {
