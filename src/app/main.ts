@@ -2,7 +2,7 @@ import qrcode from "qrcode-generator";
 import { seal, unseal } from "../seal/index";
 import { split } from "../split/index";
 import { Collector } from "../restore/collector";
-import { encodeChunks, randomSetId, toHex } from "../page/chunks";
+import { encodeChunks, parseChunk, randomSetId, toHex } from "../page/chunks";
 import { scanFile, scanVideoFrame } from "./scan";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -86,7 +86,7 @@ async function refresh() {
   $("progress").innerHTML = st.map((g) => {
     const pct = Math.round((g.received / g.total) * 100);
     const name = g.kind === "e" ? "Backup page" : `Page ${g.index}`;
-    return `<div class="grp">${name}: ${g.received} of ${g.total} pieces${g.complete ? " (complete)" : ""}<div class="bar"><i style="width:${pct}%"></i></div></div>`;
+    return `<div class="grp">${name}: ${g.received} of ${g.total} pieces${g.complete ? (g.repaired ? " (complete, damaged pieces rebuilt)" : " (complete)") : ""}<div class="bar"><i style="width:${pct}%"></i></div></div>`;
   }).join("");
   if (need.mixed) { note("These pages are from different backups and cannot be combined.", "err"); return; }
   if (need.kind === "s") note(`${need.have} of ${need.need} pages complete.`);
@@ -121,22 +121,24 @@ $("cam").onclick = async () => {
   } catch { note("Camera not available. Upload photos or paste text instead.", "err"); }
 };
 
-let pending: string[] = [];
 $("demo").onclick = async () => {
-  const btn = $("demo");
-  if (pending.length) {
-    const rest = pending; pending = []; btn.textContent = "Simulate damage (demo)";
-    await addTexts(rest); note("Rescanned the bad pieces cleanly. Enter the passphrase.", "ok");
-    return;
-  }
   if (!lastChunks.length) { note("Make a backup first (tab 1), then come back and use this.", "err"); return; }
-  // Every 4th piece is smudged (unreadable), and every 6th is simply never scanned.
+  // On every page, smudge one piece and lose another: the spare pieces should rebuild both.
   col.c = new Collector();
-  const good: string[] = []; const bad: string[] = [];
-  lastChunks.forEach((c, i) => { if (i % 4 === 1) { bad.push(c); good.push(c.slice(0, 22) + "~" + c.slice(23)); } else if (i % 6 === 5) bad.push(c); else good.push(c); });
-  await addTexts(good);
-  pending = bad; btn.textContent = `Rescan the ${bad.length} bad pieces`;
-  note(`Simulated a damaged print: ${bad.length} pieces were smudged or missed. Click again to rescan them.`);
+  const seen = new Map<string, number>();
+  const kept: string[] = [];
+  let damaged = 0;
+  for (const t of lastChunks) {
+    const c = parseChunk(t)!;
+    const key = `${c.index}|${c.group}`;
+    const n = (seen.get(key) ?? 0) + 1; seen.set(key, n);
+    const budget = Math.min(2, c.parityCount);
+    if (n === 2 && budget >= 1) { damaged++; kept.push(t.slice(0, 30) + "~" + t.slice(31)); } // smudged
+    else if (n === 4 && budget >= 2) damaged++; // never scanned
+    else kept.push(t);
+  }
+  await addTexts(kept);
+  note(`Simulated a damaged print: ${damaged} pieces were smudged or missed, and the spare pieces rebuilt them. Enter the passphrase.`, "ok");
 };
 
 $("unlockbtn").onclick = async () => {

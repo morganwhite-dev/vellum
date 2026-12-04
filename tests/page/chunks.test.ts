@@ -8,8 +8,8 @@ describe("chunks", () => {
   it("splits by size and parses back", () => {
     const data = Uint8Array.from({ length: CHUNK_BYTES * 2 + 5 }, (_, i) => i & 255);
     const cs = encodeChunks(data, meta);
-    expect(cs).toHaveLength(3);
-    expect(parseChunk(cs[2])!.data.length).toBe(5);
+    expect(cs).toHaveLength(3 + 2); // 3 data chunks + MIN_PARITY spares
+    expect(parseChunk(cs[2])!.dataLen).toBe(CHUNK_BYTES * 2 + 5);
   });
   it("a flipped character is rejected", () => {
     const [c] = encodeChunks(new Uint8Array(50).fill(9), meta);
@@ -21,9 +21,10 @@ describe("chunks", () => {
   it("round-trips any bytes", () => {
     fc.assert(fc.property(fc.uint8Array({ minLength: 1, maxLength: 2000 }), (d) => {
       const cs = encodeChunks(d, { ...meta, setId: randomSetId() }).map((t) => parseChunk(t)!);
-      const joined = new Uint8Array(cs.reduce((n, c) => n + c.data.length, 0));
-      let o = 0; for (const c of cs) { joined.set(c.data, o); o += c.data.length; }
-      expect(Array.from(joined)).toEqual(Array.from(d));
+      const dc = cs[0].dataCount;
+      const joined = new Uint8Array(dc * CHUNK_BYTES);
+      cs.slice(0, dc).forEach((c, i) => joined.set(c.data, i * CHUNK_BYTES));
+      expect(Array.from(joined.subarray(0, cs[0].dataLen))).toEqual(Array.from(d));
     }), { numRuns: 100 });
   });
 });

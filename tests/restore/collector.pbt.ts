@@ -36,3 +36,35 @@ describe("collector", () => {
     expect(c.add("nope")).toBe("damaged");
   });
 });
+
+describe("collector repair", () => {
+  // **Feature: restore, Property: pages rebuild when pieces are missing, up to the repair limit**
+  it("rebuilds an envelope after losing up to the spare count of pieces", async () => {
+    await fc.assert(fc.asyncProperty(fc.uint8Array({ minLength: 16, maxLength: 3000 }), fc.nat(), async (env, seed) => {
+      const cs = encodeChunks(env, { setId: randomSetId(), kind: "e", k: 0, n: 0, index: 0 });
+      const dc = Math.ceil(env.length / 180);
+      const spare = cs.length - dc;
+      const lose = new Set<number>();
+      for (let i = 0; i < spare; i++) lose.add((seed * 7 + i * 13) % cs.length);
+      const c = new Collector();
+      cs.forEach((t, i) => { if (!lose.has(i)) c.add(t); });
+      expect(Array.from((await c.rebuild())!)).toEqual(Array.from(env));
+    }), { numRuns: 100 });
+  });
+  it("reports repaired status and does not rebuild past the limit", async () => {
+    const env = crypto.getRandomValues(new Uint8Array(900));
+    const cs = encodeChunks(env, { setId: randomSetId(), kind: "e", k: 0, n: 0, index: 0 }); // 5 data + 2 spare
+    const ok = new Collector(); cs.slice(1).forEach((t) => ok.add(t)); // lose 1
+    expect(ok.status()[0].repaired).toBe(true);
+    expect((await ok.rebuild())!.length).toBe(900);
+    const bad = new Collector(); cs.slice(3).forEach((t) => bad.add(t)); // lose 3 > 2 spare
+    expect(bad.status()[0].complete).toBe(false);
+    expect(await bad.rebuild()).toBeNull();
+  });
+  it("handles a large backup split into several groups", async () => {
+    const env = Uint8Array.from({ length: 100_064 }, (_, i) => (i * 131 + 17) & 255);
+    const cs = encodeChunks(env, { setId: randomSetId(), kind: "e", k: 0, n: 0, index: 0 });
+    const c = new Collector(); cs.forEach((t, i) => { if (i % 5 !== 3) c.add(t); });
+    expect(Array.from((await c.rebuild())!)).toEqual(Array.from(env));
+  });
+});
