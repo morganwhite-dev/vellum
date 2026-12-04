@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Vellum: paper backups that outlive the cloud</title>
+<link rel="stylesheet" href="/src/app/style.css" />
+</head>
+<body>
+<header>
+  <h1>Vellum</h1>
+  <p class="tag">Back up your digital life on paper. Encrypted, split across pages, readable in 30 years.</p>
+  <p class="note">Everything happens in this browser. Nothing is uploaded. Use fake data to try it.</p>
+</header>
+<nav>
+  <button id="tab-make" class="on">1. Make a backup</button>
+  <button id="tab-restore">2. Restore a backup</button>
+</nav>
+
+<main id="make">
+  <label>Secret to back up <small>(try the fake one)</small>
+    <textarea id="secret" rows="4" spellcheck="false"></textarea></label>
+  <button id="sample" class="ghost">Fill with a fake sample</button>
+  <label>Passphrase <input id="pass" type="password" autocomplete="off" /></label>
+  <fieldset>
+    <legend>Split across pages?</legend>
+    <label class="inline"><input type="checkbox" id="dosplit" /> Yes, any <input id="k" type="number" min="2" max="9" value="2" /> of <input id="n" type="number" min="2" max="9" value="3" /> pages can unlock it</label>
+  </fieldset>
+  <button id="go">Seal and make pages</button>
+  <p id="make-msg" class="msg"></p>
+  <div id="sheets"></div>
+  <button id="print" class="ghost" hidden>Print these pages</button>
+</main>
+
+<main id="restore" hidden>
+  <p>Add the pages in any order: scan with a camera, upload photos or scans, or paste text from a damaged page.</p>
+  <div class="row">
+    <button id="cam">Scan with camera</button>
+    <label class="btn">Upload images <input id="files" type="file" accept="image/*" multiple hidden /></label>
+    <button id="demo" class="ghost">Simulate damage (demo)</button>
+  </div>
+  <video id="video" playsinline hidden></video>
+  <label>Or paste chunk text <textarea id="paste" rows="3" spellcheck="false"></textarea></label>
+  <button id="addpaste" class="ghost">Add pasted text</button>
+  <div id="progress"></div>
+  <div id="unlock" hidden>
+    <label>Passphrase <input id="rpass" type="password" autocomplete="off" /></label>
+    <button id="unlockbtn">Unlock</button>
+  </div>
+  <p id="restore-msg" class="msg"></p>
+  <div id="result" hidden>
+    <pre id="plain" class="hidden-text"></pre>
+    <button id="reveal">Tap to reveal</button>
+    <button id="wipe" class="ghost">Wipe from screen</button>
+  </div>
+</main>
+<script type="module" src="/src/app/main.ts"></script>
+</body>
+</html>
