@@ -25,7 +25,7 @@ export interface Wizard {
 export function makeWizard(host: HTMLElement, steps: WStep[], label: string, onShow?: (i: number) => void): Wizard {
   let cur = 0;
   const bar = document.createElement("nav");
-  bar.className = "wizbar"; bar.setAttribute("aria-label", label);
+  bar.className = "wizbar"; bar.setAttribute("aria-label", label); bar.style.setProperty("--n", String(steps.length));
   const tabs = steps.map((s, i) => {
     const b = document.createElement("button");
     b.type = "button"; b.className = "wz";

@@ -5,7 +5,7 @@ import { Collector } from "../restore/collector";
 import { encodeChunks, parseChunk, randomSetId, toHex } from "../page/chunks";
 import { scanFile, scanVideoFrame } from "./scan";
 import { initMascots, miniLantern } from "./mascots";
-import { initIcons } from "./icons";
+import { initIcons, EYE, EYE_OFF } from "./icons";
 import { initRain, mask, scramble } from "./effects";
 import { makeWizard } from "./wizard";
 import { suggestPassphrase } from "./words";
@@ -26,13 +26,13 @@ function friendly(e: unknown): string {
   switch (err.name) {
     case "NotEnoughPagesError": {
       const m = /need (\d+) pages.*only (\d+)/.exec(err.message ?? "");
-      return m ? `You need ${m[1]} pages to unlock this backup, and only ${m[2]} ${m[2] === "1" ? "is" : "are"} here. Add more pages above.` : "Some pages are still missing. Add more pages above.";
+      return m ? `You need ${m[1]} sheets to unlock this backup, and only ${m[2]} ${m[2] === "1" ? "is" : "are"} here. Add more sheets above.` : "Some sheets are still missing. Add more sheets above.";
     }
-    case "MixedSetsError": return "These pages come from different backups, so they cannot be used together.";
-    case "DuplicateShareError": return "The same page was added twice. Add a different page.";
-    case "DamagedPageError": return "One of the pages is too damaged to read. Try a clearer photo of it.";
+    case "MixedSetsError": return "These sheets come from different backups, so they cannot be used together.";
+    case "DuplicateShareError": return "The same sheet was added twice. Add a different sheet.";
+    case "DamagedPageError": return "One of the sheets is too damaged to read. Try a clearer photo of it.";
     case "NotASealedPageError": return "That does not look like a Vellum backup.";
-    case "InvalidThresholdError": case "InvalidShareCountError": return "Check step 3: pages needed must be 2 or more, and no more than pages to print (9 at most).";
+    case "InvalidThresholdError": case "InvalidShareCountError": return "Check step 3: sheets needed must be 2 or more, and no more than sheets to print (9 at most).";
     case "RangeError": return "The secret is too long. Keep it under about 100,000 characters.";
   }
   return err.userMessage ?? err.message ?? "Something went wrong. Please try again.";
@@ -64,7 +64,8 @@ for (const b of Array.from(document.querySelectorAll<HTMLButtonElement>("[data-t
   b.onclick = () => {
     const input = $<HTMLInputElement>(b.dataset.toggle!);
     const show = input.type === "password";
-    input.type = show ? "text" : "password"; b.textContent = show ? "Hide" : "Show"; b.setAttribute("aria-pressed", String(show));
+    input.type = show ? "text" : "password"; b.innerHTML = show ? EYE_OFF : EYE;
+    b.setAttribute("aria-label", show ? "Hide passphrase" : "Show passphrase"); b.setAttribute("aria-pressed", String(show));
   };
 }
 
@@ -74,7 +75,7 @@ $("suggest").onclick = () => {
   const eye = document.querySelector<HTMLButtonElement>('[data-toggle="pass"]')!;
   if (input.type === "password") eye.click();
   input.dispatchEvent(new Event("input", { bubbles: true }));
-  $("pass-meter-text").textContent = "Write these words on paper now, in this order, and keep that paper somewhere other than your backup pages.";
+  $("suggest-note").textContent = "Write these words on paper now, in this order, and keep that paper somewhere other than your backup sheets.";
   input.focus();
 };
 
@@ -82,11 +83,11 @@ $("suggest").onclick = () => {
 function inkWell() {
   const len = ($("pass") as HTMLInputElement).value.length;
   const [pct, cls, text] =
-    len === 0 ? [0, "", "Longer is better. A few random words beat one clever word."] :
-    len < 8 ? [22, "", "Too short. Add a few more words."] :
-    len < 12 ? [50, "mid", "Getting there. Length matters most."] :
-    len < 16 ? [76, "good", "Solid. Hard to guess."] :
-    [100, "great", "Strong. Remember it, since nobody else can."];
+    len === 0 ? [0, "", "Longer is better."] :
+    len < 8 ? [22, "", "Too short"] :
+    len < 12 ? [50, "mid", "Getting there"] :
+    len < 16 ? [76, "good", "Solid"] :
+    [100, "great", "Strong"];
   const well = document.querySelector<HTMLElement>(".well")!;
   well.className = "well " + cls; $("pass-fill").style.width = pct + "%"; $("pass-meter-text").textContent = text;
 }
@@ -98,11 +99,17 @@ function splitRead() {
   return { on, k: Number(($("k") as HTMLInputElement).value), n: Number(($("n") as HTMLInputElement).value) };
 }
 const CHECK = `<svg class="chk" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 13l6 6L21 5" fill="none" stroke="#0d0907" stroke-width="5" stroke-linecap="square" stroke-linejoin="miter"/></svg>`;
-/** One full-colour page charm: lime + check when it is needed, orange + hanko tag when it can be lost. */
+/** A little QR-looking block: three finder squares and some modules, plain black on white. */
+const QRMINI = `<path d="M0 0h7v7H0zM1.2 1.2v4.6h4.6V1.2zM2.4 2.4h2.2v2.2H2.4zM12 0h7v7h-7zM13.2 1.2v4.6h4.6V1.2zM14.4 2.4h2.2v2.2h-2.2zM0 12h7v7H0zM1.2 13.2v4.6h4.6v-4.6zM2.4 14.4h2.2v2.2H2.4zM9 1h2v2H9zM9 5h2v2H9zM9 9h3v2H9zM13 9h2v3h-2zM17 9h2v2h-2zM9 13h2v3H9zM13 14h2v2h-2zM16 13h3v2h-3zM12 17h3v2h-3zM17 17h2v2h-2z" fill-rule="evenodd"/>`;
+/** One printed sheet of paper (US Letter proportions): header bar, ink lines, a small QR block and its number. */
+function sheetSvg(i: number): string {
+  return `<svg class="sheetsvg" viewBox="0 0 85 110" aria-hidden="true" focusable="false"><rect x="1.5" y="1.5" width="82" height="107" fill="#fff" stroke="#0d0907" stroke-width="3"/><rect x="9" y="10" width="28" height="5" fill="#0d0907"/><text x="76" y="16" text-anchor="end" font-size="14" font-weight="900" font-family="Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif" fill="#0d0907">${i}</text><g fill="#0d0907"><rect x="9" y="24" width="67" height="3"/><rect x="9" y="31" width="58" height="3"/><rect x="9" y="38" width="63" height="3"/></g><g transform="translate(9 48) scale(2.2)" fill="#0d0907">${QRMINI}</g><g fill="#0d0907"><rect x="58" y="50" width="18" height="3"/><rect x="58" y="57" width="18" height="3"/><rect x="58" y="64" width="18" height="3"/><rect x="9" y="95" width="67" height="3"/><rect x="9" y="101" width="40" height="3"/></g></svg>`;
+}
+/** One sheet: white paper with a lime check when it is needed, a red spare tag when it can be lost. */
 function pgItem(i: number, need: boolean): string {
   return need
-    ? `<span class="pgi need"><span class="pg"><b>${i}</b>${CHECK}</span><span class="tag">needed</span></span>`
-    : `<span class="pgi spare"><span class="pg"><b>${i}</b><i class="kan">札</i></span><span class="tag">spare, can be lost</span></span>`;
+    ? `<span class="pgi need"><span class="pg">${sheetSvg(i)}<span class="badge">${CHECK}</span></span><span class="tag">needed</span></span>`
+    : `<span class="pgi spare"><span class="pg">${sheetSvg(i)}<span class="badge"><i class="kan">札</i></span></span><span class="tag">spare</span></span>`;
 }
 function renderSplit() {
   const { on, k, n } = splitRead(); const viz = $("splitviz"); const note = $("splitnote");
@@ -110,17 +117,17 @@ function renderSplit() {
   viz.classList.toggle("single", !on);
   if (!on) {
     viz.innerHTML = pgItem(1, true);
-    note.textContent = "One page holds everything. Simple, but if it is lost, so is the backup.";
+    note.textContent = "One sheet holds everything. Simple, but if it is lost, so is the backup.";
     return;
   }
   const ok = Number.isInteger(k) && Number.isInteger(n) && k >= 2 && n <= 9 && k <= n;
-  if (!ok) { viz.innerHTML = ""; note.textContent = "Pages needed must be at least 2, and no more than pages to print (9 at most)."; return; }
+  if (!ok) { viz.innerHTML = ""; note.textContent = "Sheets needed must be at least 2, and no more than sheets to print (9 at most)."; return; }
   let h = "";
   for (let i = 1; i <= n; i++) h += pgItem(i, i <= k);
   viz.innerHTML = h;
   note.textContent = n === k
-    ? `Print ${n} pages. You need all ${n} to unlock it, so losing even one ends it. Raise "pages to print" to allow for a lost page.`
-    : `Print ${n} pages. Any ${k} of them unlock the backup, so you can lose ${n - k} (the orange ones) and still be fine.`;
+    ? `Print ${n} sheets. You need all ${n} to unlock it, so losing even one ends it. Raise "sheets to print" to allow for a lost sheet.`
+    : `Print ${n} sheets. Any ${k} of them unlock the backup, so you can lose ${n - k} (the spares) and still be fine.`;
 }
 for (const id of ["dosplit", "k", "n"]) $(id).addEventListener("input", renderSplit);
 
@@ -158,13 +165,16 @@ stepLimits();
 renderSplit(); inkWell();
 
 // ---------- the make flow as a wizard: Secret > Passphrase > Pages > Seal ----------
+let sealed = false;
 const makeSteps = Array.from(document.querySelectorAll<HTMLElement>("#make > .step"));
 const mk = makeWizard($("make"), [
   { el: makeSteps[0], title: "Secret", next: "Next: passphrase", ok: () => ($("secret") as HTMLTextAreaElement).value.trim() !== "", focus: "secret" },
-  { el: makeSteps[1], title: "Passphrase", next: "Next: pages", ok: () => ($("pass") as HTMLInputElement).value !== "", focus: "pass" },
-  { el: makeSteps[2], title: "Pages", focus: "dosplit" },
-], "Steps for making a backup", (i) => { document.querySelector<HTMLElement>(".sealrow")!.hidden = i !== 2; });
-for (const id of ["secret", "pass"]) $(id).addEventListener("input", () => mk.update());
+  { el: makeSteps[1], title: "Passphrase", next: "Next: sheets", ok: () => ($("pass") as HTMLInputElement).value !== "", focus: "pass" },
+  { el: makeSteps[2], title: "Sheets", ok: () => sealed, focus: "dosplit" },
+  { el: makeSteps[3], title: "Print", focus: "res-h" },
+], "Steps for making a backup", (i) => { document.querySelector<HTMLElement>(".sealrow")!.hidden = i !== 2; if (i !== 2) $("seal-stage").hidden = true; });
+// any edit after sealing makes the printed sheets stale, so the Print step closes until the next seal
+for (const id of ["secret", "pass", "dosplit", "k", "n"]) $(id).addEventListener("input", () => { sealed = false; mk.update(); });
 $("pass").addEventListener("keydown", (e) => {
   const ev = e as KeyboardEvent;
   if (ev.key === "Enter" && !ev.isComposing && ($("pass") as HTMLInputElement).value !== "") { ev.preventDefault(); mk.go(2); }
@@ -207,16 +217,14 @@ function renderSheets(pages: PageDef[]) {
       out.push(`<div class="sheet-wrap" style="--i:${i++}"><section class="sheet"><h2>${head}</h2>
 <p class="scanhint">Point your phone camera at each square and tap the link. It opens Vellum and adds that piece.${/^(localhost|127\.|192\.168\.|10\.)/.test(location.hostname) ? " (This copy was made on a local test address, so it will not open on another device.)" : ""}</p>
 <div class="qrs">${part.map((c, j) => { const cap = caps[s * PER_SHEET + j]; return `<figure${cap.spare ? ' class="spare"' : ""}>${qrSvg(c)}<figcaption>${cap.label}</figcaption></figure>`; }).join("")}</div>
-<div class="panel"><strong>How to read this page.</strong> This is an encrypted backup made with Vellum. Each square is one piece of the page. Point a phone camera at each square: it opens Vellum with that piece. Or open Vellum yourself, choose "Restore a backup", and scan or photograph every sheet of this page, in any order. You will need the passphrase. ${p.extra}</div></section></div>`);
+<div class="panel"><strong>How to read this sheet.</strong> This is an encrypted backup made with Vellum. Each square is one piece of the sheet. Point a phone camera at each square: it opens Vellum with that piece. Or open Vellum yourself, choose "Restore a backup", and scan or photograph every sheet of this sheet, in any order. You will need the passphrase. ${p.extra}</div></section></div>`);
     }
   }
   $("sheets").innerHTML = out.join("");
-  $("explainer").hidden = false;
-  $("sheets-title").hidden = false; $("make-actions").hidden = false; $("print").hidden = false;
 }
 
 $("sample").onclick = () => { ($("secret") as HTMLTextAreaElement).value = SAMPLE; $("secret").dispatchEvent(new Event("input", { bubbles: true })); $("secret").focus(); };
-const GO_TEXT = "Seal it and make my pages";
+const GO_TEXT = "Seal it and make my sheets";
 let goTimer = 0;
 /** Seal button states: "" idle, "slam" stamp down + working, "done" sealed. Pure styling, never blocks the work. */
 function goState(state: "" | "slam" | "done") {
@@ -236,12 +244,12 @@ $("go").onclick = async () => {
     if (!pass) { mk.go(1); $("pass").focus(); throw new Error("Step 2 is empty. Choose a passphrase first."); }
     const sp = splitRead();
     if (sp.on && !(Number.isInteger(sp.k) && Number.isInteger(sp.n) && sp.k >= 2 && sp.n <= 9 && sp.k <= sp.n)) {
-      mk.go(2); $("k").focus(); throw new Error("Check step 3: pages needed must be 2 or more, and no more than pages to print (9 at most).");
+      mk.go(2); $("k").focus(); throw new Error("Check step 3: sheets needed must be 2 or more, and no more than sheets to print (9 at most).");
     }
     btn.disabled = true; btn.setAttribute("aria-busy", "true"); goState("slam");
-    $("sheets").innerHTML = ""; $("explainer").hidden = true; $("sheets-title").hidden = true; $("make-actions").hidden = true;
+    sealed = false; mk.update(); $("sheets").innerHTML = ""; $("sealed-msg").textContent = "";
     stage.hidden = false; stage.className = "stage sealing";
-    msg.textContent = "Sealing your pages. This takes a moment on purpose...";
+    msg.textContent = "Sealing your sheets. This takes a moment on purpose...";
     if (!reduced()) stage.scrollIntoView({ block: "center", behavior: "smooth" });
     const t0 = performance.now();
     await sleep(30);
@@ -254,29 +262,45 @@ $("go").onclick = async () => {
       for (const s of shares) {
         const chunks = encodeChunks(s.bytes, { setId: toHex(s.setId), kind: "s", k, n, index: s.index });
         lastChunks.push(...chunks);
-        pages.push({ title: `Page ${s.index} of ${n}`, chunks, extra: `This backup has ${n} pages. Any ${k} of them together unlock it.` });
+        pages.push({ title: `Sheet ${s.index} of ${n}`, chunks, extra: `This backup has ${n} sheets. Any ${k} of them together unlock it.` });
       }
     } else {
       const chunks = encodeChunks(envelope, { setId: randomSetId(), kind: "e", k: 0, n: 0, index: 0 });
       lastChunks = chunks;
       const b64 = btoa(String.fromCharCode(...envelope));
       const extra = envelope.length <= 4096 ? `No Vellum? A technical friend can decrypt it with OpenSSL: save the base64 below to a file, then run <code>base64 -d page.b64 | openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -md sha256</code> and ignore the first 40 bytes of output.<code>${b64}</code>` : "";
-      pages.push({ title: "Your backup page", chunks, extra });
+      pages.push({ title: "Your backup sheet", chunks, extra });
     }
     // let write, fold and flap-close finish (1.7s) so the wax seal lands last; the real work above never waits for this
     if (!reduced()) await sleep(Math.max(0, 1700 - (performance.now() - t0)));
     stage.className = "stage sealing sealed";
     goState("done");
     renderSheets(pages);
-    msg.className = "msg ok";
     const spareCount = lastChunks.filter((c) => { const k = parseChunk(c); return k && k.shard >= k.dataCount; }).length;
-    msg.textContent = `Sealed. ${plural(pages.length, "page")} made, ${plural(lastChunks.length, "piece")} in all (${spareCount} of them spares). Print them, then choose "I have a printed backup to open" at the top to check they work.`;
+    msg.textContent = "";
+    $("sealed-msg").className = "msg ok";
+    $("sealed-msg").textContent = `Sealed. ${plural(pages.length, "sheet")} made, ${plural(lastChunks.length, "piece")} in all (${spareCount} of them spares). Print them, then choose "I have a printed backup to open" at the top to check they work.`;
+    sealed = true; mk.update();
+    // a short beat so the wax seal is seen landing, then the sheets card opens on its own
+    await sleep(reduced() ? 0 : 900);
+    if (mk.current === 2) mk.go(3);
   } catch (e) {
     stage.hidden = true; stage.className = "stage"; goState("");
     msg.className = "msg err"; msg.textContent = friendly(e);
   } finally { btn.disabled = false; btn.removeAttribute("aria-busy"); }
 };
 $("print").onclick = () => window.print();
+$("edit-back").onclick = () => mk.go(2);
+
+// "?" help: the explainer lives in a modal dialog (focus trap, Escape and backdrop click close it, focus returns to the button)
+{
+  const dlg = $<HTMLDialogElement>("explainer"), help = $("help");
+  const sync = () => help.setAttribute("aria-expanded", String(dlg.open));
+  help.onclick = () => { if (!dlg.open) dlg.showModal(); sync(); };
+  $("help-close").onclick = () => dlg.close();
+  dlg.addEventListener("close", () => { sync(); help.focus(); });
+  dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+}
 
 // ---------- restore ----------
 const col = { c: new Collector() };
@@ -293,17 +317,17 @@ async function refresh() {
   const need = col.c.needed();
   $("progress").innerHTML = st.map((g) => {
     const pct = Math.round((g.received / g.total) * 100);
-    const name = g.kind === "e" ? "Your page" : `Page ${g.index}`;
+    const name = g.kind === "e" ? "Your sheet" : `Sheet ${g.index}`;
     const cells = Math.min(g.total, 48); const lit = Math.round((g.received / g.total) * cells);
     let seg = ""; for (let i = 0; i < cells; i++) seg += `<i${i < lit ? ` class="on" style="--i:${i}"` : ""}></i>`;
     return `<div class="grp${g.complete ? " done" : ""}"><div class="grp-top"><span class="gname">${miniLantern(g.complete)}${name}</span>${g.complete ? `<span class="badge">Complete</span>` : ""}</div><p class="grp-stat">${g.received} of ${g.total} pieces found${g.repaired ? " · damaged pieces rebuilt from spares" : ""}</p><div class="seg" role="progressbar" aria-label="${name}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}">${seg}</div></div>`;
   }).join("");
-  if (need.mixed) { note("These pages are from different backups and cannot be combined.", "err"); return; }
-  if (need.kind === "s") note(`${need.have} of ${need.need} pages complete so far.`);
+  if (need.mixed) { note("These sheets are from different backups and cannot be combined.", "err"); return; }
+  if (need.kind === "s") note(`${need.have} of ${need.need} sheets complete so far.`);
   const envelope = await col.c.rebuild().catch((e) => { note(friendly(e), "err"); return null; });
   const wasReady = !$("unlock").hidden;
   $("unlock").hidden = !envelope; $("unlock-hint").hidden = !!envelope;
-  if (envelope) note("All the pages you need are here. Enter the passphrase to unlock.", "ok");
+  if (envelope) note("All the sheets you need are here. Enter the passphrase to unlock.", "ok");
   rs.update();
   if (envelope && !wasReady && rs.current === 0) rs.go(1);
   camGuide();
@@ -346,7 +370,7 @@ function camGuide() {
   el.hidden = false;
   const g = col.c.status()[0];
   el.textContent = g
-    ? (g.complete ? "Got everything this page needs. Scroll down and enter the passphrase." : `Found ${g.received} of ${g.total} pieces. Keep the camera on the printed squares.`)
+    ? (g.complete ? "Got everything this sheet needs. Scroll down and enter the passphrase." : `Found ${g.received} of ${g.total} pieces. Keep the camera on the printed squares.`)
     : "Point the camera at the black-and-white squares on your printed sheet. Hold steady, and back off a little so several squares fit in view.";
 }
 $("cam").onclick = async () => {
@@ -363,7 +387,7 @@ $("cam").onclick = async () => {
 // ---------- the restore flow as a wizard: Add pages > Unlock > Read ----------
 const restoreSteps = Array.from(document.querySelectorAll<HTMLElement>("#restore > .step"));
 const rs = makeWizard($("restore"), [
-  { el: restoreSteps[0], title: "Add pages", next: "Next: unlock", ok: () => !$("unlock").hidden, focus: "cam" },
+  { el: restoreSteps[0], title: "Add sheets", next: "Next: unlock", ok: () => !$("unlock").hidden, focus: "cam" },
   { el: restoreSteps[1], title: "Unlock", next: "Next: read it", ok: () => !$("result").hidden, focus: "rpass" },
   { el: restoreSteps[2], title: "Read", focus: "reveal" },
 ], "Steps for opening a backup", (i) => { if (i !== 0 && stream) $("cam").click(); });
@@ -413,7 +437,7 @@ $("unlockbtn").onclick = async () => {
   const btn = $<HTMLButtonElement>("unlockbtn");
   try {
     const env = await col.c.rebuild();
-    if (!env) throw new Error("Not all the pages you need are here yet.");
+    if (!env) throw new Error("Not all the sheets you need are here yet.");
     btn.disabled = true;
     note("Unlocking...");
     await new Promise((r) => setTimeout(r, 30));
@@ -422,7 +446,7 @@ $("unlockbtn").onclick = async () => {
     showMasked();
     $("result").hidden = false; $("result-empty").hidden = true;
     replay($("result"), "rise"); replay($("burnbar"), "go"); replay($("burnflame"), "go");
-    note("Unlocked. The page has risen. Tap reveal to read it.", "ok");
+    note("Unlocked. The sheet has risen. Tap reveal to read it.", "ok");
     clearTimeout(wipeTimer); wipeTimer = window.setTimeout(wipe, WIPE_MS); startCountdown();
     rs.go(2);
   } catch (e) { note(friendly(e), "err"); }
@@ -475,4 +499,4 @@ window.addEventListener("hashchange", takeHash);
   takeHash();
 }
 $("startover").onclick = () => { clearSaved(); col.c = new Collector(); $("progress").innerHTML = ""; $("unlock").hidden = true; $("unlock-hint").hidden = false; note("Cleared. Add your pieces again."); rs.go(0, false); };
-$("wipe").onclick = () => { clearSaved(); wipe(); note("Wiped. The secret is gone from the screen. Add pages again to restore another backup."); };
+$("wipe").onclick = () => { clearSaved(); wipe(); note("Wiped. The secret is gone from the screen. Add sheets again to restore another backup."); };
