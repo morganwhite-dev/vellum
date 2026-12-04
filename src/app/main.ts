@@ -146,8 +146,10 @@ stepLimits();
 renderSplit(); inkWell();
 
 // ---------- make ----------
+/** Each QR holds a link, so a normal phone camera opens Vellum and hands it the piece. */
+const linkFor = (chunk: string) => `${location.origin}${location.pathname}#p=${chunk}`;
 function qrSvg(text: string): string {
-  const q = qrcode(0, "M"); q.addData(text, "Byte"); q.make();
+  const q = qrcode(0, "M"); q.addData(linkFor(text), "Byte"); q.make();
   return q.createSvgTag({ cellSize: 3, margin: 2, scalable: true });
 }
 const esc = (s: string) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]!));
@@ -173,9 +175,9 @@ function renderSheets(pages: PageDef[]) {
       const part = p.chunks.slice(s * PER_SHEET, (s + 1) * PER_SHEET);
       const head = sheets > 1 ? `${esc(p.title)} · sheet ${s + 1} of ${sheets}` : esc(p.title);
       out.push(`<div class="sheet-wrap" style="--i:${i++}"><section class="sheet"><h2>${head}</h2>
-<p class="scanhint">Scan with Vellum &gt; Restore, not your normal camera app.</p>
+<p class="scanhint">Point your phone camera at each square and tap the link. It opens Vellum and adds that piece.${/^(localhost|127\.|192\.168\.|10\.)/.test(location.hostname) ? " (This copy was made on a local test address, so it will not open on another device.)" : ""}</p>
 <div class="qrs">${part.map((c, j) => { const cap = caps[s * PER_SHEET + j]; return `<figure${cap.spare ? ' class="spare"' : ""}>${qrSvg(c)}<figcaption>${cap.label}</figcaption></figure>`; }).join("")}</div>
-<div class="panel"><strong>How to read this page.</strong> This is an encrypted backup made with Vellum. Each square is one piece of the page. Open Vellum in any browser (it works offline), choose "Restore a backup", then scan or photograph every sheet of this page, in any order. You will need the passphrase. ${p.extra}</div></section></div>`);
+<div class="panel"><strong>How to read this page.</strong> This is an encrypted backup made with Vellum. Each square is one piece of the page. Point a phone camera at each square: it opens Vellum with that piece. Or open Vellum yourself, choose "Restore a backup", and scan or photograph every sheet of this page, in any order. You will need the passphrase. ${p.extra}</div></section></div>`);
     }
   }
   $("sheets").innerHTML = out.join("");
@@ -273,9 +275,23 @@ async function refresh() {
   if (envelope) note("All the pages you need are here. Enter the passphrase to unlock.", "ok");
 }
 
-function addTexts(texts: string[]) {
+const PIECE_RE = /VLP2(?:\.[A-Za-z0-9_-]+){12}/g;
+const STORE = "vellum.pieces";
+function saved(): string[] { try { return JSON.parse(localStorage.getItem(STORE) || "[]"); } catch { return []; } }
+function save(list: string[]) { try { localStorage.setItem(STORE, JSON.stringify(list)); } catch { /* private mode: fine */ } }
+function clearSaved() { try { localStorage.removeItem(STORE); } catch { /* ignore */ } }
+
+function addTexts(texts: string[], persist = true) {
   let added = 0, dup = 0, bad = 0;
-  for (const t of texts) { const r = col.c.add(t); if (r === "added") added++; else if (r === "duplicate") dup++; else bad++; }
+  const keep = persist ? saved() : [];
+  for (const raw of texts) {
+    const found = raw.match(PIECE_RE) ?? [raw];
+    for (const t of found) {
+      const r = col.c.add(t);
+      if (r === "added") { added++; if (persist) keep.push(t); } else if (r === "duplicate") dup++; else bad++;
+    }
+  }
+  if (persist && added) save(keep);
   note(`${plural(added, "new piece")} added. ${dup} already seen, ${bad} could not be read.`, bad && !added ? "err" : "");
   return refresh();
 }
@@ -317,7 +333,7 @@ $("demo").onclick = async () => {
     else if (n === 4 && budget >= 2) damaged++; // never scanned
     else kept.push(t);
   }
-  await addTexts(kept);
+  await addTexts(kept, false);
   note(`Demo done: ${plural(damaged, "piece")} ${damaged === 1 ? "was" : "were"} smudged or lost, and Vellum rebuilt ${damaged === 1 ? "it" : "them"} from the spares. Enter the passphrase.`, "ok");
 };
 
@@ -358,6 +374,7 @@ $("unlockbtn").onclick = async () => {
   finally { btn.disabled = false; }
 };
 function wipe() {
+  clearSaved();
   clearTimeout(wipeTimer); clearInterval(countTimer); cancelScramble();
   secretText = "";
   $("plain").textContent = ""; $("plain").classList.remove("show");
@@ -372,4 +389,19 @@ $("reveal").onclick = () => {
   cancelScramble();
   cancelScramble = scramble(p, secretText, 900, () => { p.removeAttribute("aria-busy"); p.removeAttribute("aria-label"); });
 };
-$("wipe").onclick = () => { wipe(); note("Wiped. The secret is gone from the screen."); };
+// ---------- links from a phone camera ----------
+function takeHash() {
+  const m = /^#p=(.+)$/.exec(location.hash);
+  if (!m) return;
+  history.replaceState(null, "", location.pathname + location.search);
+  tab("restore");
+  void addTexts([m[1]]).then(() => { if ($("unlock").hidden) note("Piece added from your camera. Scan the next square, or come back here when you have them all."); });
+}
+window.addEventListener("hashchange", takeHash);
+{
+  const old = saved();
+  if (old.length) { tab("restore"); for (const t of old) col.c.add(t); void refresh(); }
+  takeHash();
+}
+$("startover").onclick = () => { clearSaved(); col.c = new Collector(); $("progress").innerHTML = ""; $("unlock").hidden = true; $("unlock-hint").hidden = false; note("Cleared. Add your pieces again."); };
+$("wipe").onclick = () => { clearSaved(); wipe(); note("Wiped. The secret is gone from the screen."); };

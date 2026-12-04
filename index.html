@@ -183,7 +183,7 @@
         <g fill="#f3e9d2" font-family="Impact, Arial Narrow, sans-serif" font-size="20" text-anchor="middle"><text x="262" y="79">1</text><text x="262" y="151">2</text><text x="262" y="223">3</text></g>
       </svg>
       <ol class="ex-list">
-        <li><b aria-hidden="true">1</b><div><strong>A piece.</strong> One piece of your page. A normal phone camera will show gibberish, that is fine. Vellum reads it.</div></li>
+        <li><b aria-hidden="true">1</b><div><strong>A piece.</strong> One piece of your page. Scan it with a normal phone camera: it opens a link to Vellum and adds the piece.</div></li>
         <li><b aria-hidden="true">2</b><div><strong>A spare piece.</strong> Spares let Vellum rebuild a piece that gets torn or stained.</div></li>
         <li><b aria-hidden="true">3</b><div><strong>The how-to panel.</strong> Instructions for whoever finds this page in 30 years.</div></li>
       </ol>
@@ -207,6 +207,7 @@
       <button id="cam" type="button">Scan with camera</button>
       <label class="btn alt" id="files-label">Upload photos <input id="files" type="file" accept="image/*" multiple /></label>
     </div>
+    <p class="hint small"><button id="startover" class="ghost" type="button">Start over</button> Pieces you scan are kept in this browser until you unlock or start over.</p>
     <video id="video" playsinline muted hidden aria-label="Camera view for scanning pages"></video>
     <details class="paste">
       <summary>Or paste text from a damaged page</summary>
