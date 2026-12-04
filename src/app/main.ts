@@ -424,7 +424,9 @@ function wipe() {
   $("plain").textContent = ""; $("plain").classList.remove("show");
   $("result").hidden = true; $("result").classList.remove("rise"); $("burnbar").classList.remove("go"); $("burnflame").classList.remove("go"); $("result-empty").hidden = false;
   ($("rpass") as HTMLInputElement).value = "";
-  rs.update(); if (rs.current === 2) rs.go(1, false);
+  // Done reading: reset the whole restore flow and go back to the first step.
+  col.c = new Collector(); $("progress").innerHTML = ""; $("unlock").hidden = true; $("unlock-hint").hidden = false;
+  rs.update(); rs.go(0, false);
 }
 $("reveal").onclick = () => {
   const p = $("plain");
@@ -462,4 +464,4 @@ window.addEventListener("hashchange", takeHash);
   takeHash();
 }
 $("startover").onclick = () => { clearSaved(); col.c = new Collector(); $("progress").innerHTML = ""; $("unlock").hidden = true; $("unlock-hint").hidden = false; note("Cleared. Add your pieces again."); rs.go(0, false); };
-$("wipe").onclick = () => { clearSaved(); wipe(); note("Wiped. The secret is gone from the screen."); };
+$("wipe").onclick = () => { clearSaved(); wipe(); note("Wiped. The secret is gone from the screen. Add pages again to restore another backup."); };
