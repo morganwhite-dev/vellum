@@ -53,7 +53,7 @@ const key = () => `${OPEN("key")}
 <circle cx="32" cy="32" r="26" fill="${PAPER}" ${OL}/>
 <rect x="30" y="3" width="4" height="7" fill="${INK}"/><rect x="54" y="30" width="7" height="4" fill="${INK}"/>
 <circle cx="32" cy="32" r="5" fill="${INK}"/><rect x="30.5" y="32" width="3" height="9" fill="${INK}"/>
-<g class="ky-key"><rect x="9" y="26" width="46" height="12" rx="6" fill="${LIME}" ${OL} stroke-width="2.5"/><circle cx="32" cy="32" r="3" fill="${INK}"/><rect x="44" y="28.5" width="6" height="7" fill="${INK}" opacity=".0"/></g>
+<g class="ky-key"><rect x="9" y="26" width="46" height="12" rx="6" fill="${LIME}" ${OL} stroke-width="2.5"/><circle cx="32" cy="32" r="3" fill="${INK}"/></g>
 </svg>`;
 
 /** Three pages slide apart along dashed cut lines. */
