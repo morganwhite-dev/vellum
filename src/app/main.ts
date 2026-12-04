@@ -6,7 +6,7 @@ import { encodeChunks, parseChunk, randomSetId, toHex } from "../page/chunks";
 import { scanFile, scanVideoFrame } from "./scan";
 import { initMascots, miniLantern } from "./mascots";
 import { initIcons } from "./icons";
-import { burst, initRain, mask, scramble } from "./effects";
+import { initRain, mask, scramble } from "./effects";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const enc = new TextEncoder();
@@ -233,10 +233,10 @@ $("go").onclick = async () => {
       const extra = envelope.length <= 4096 ? `No Vellum? A technical friend can decrypt it with OpenSSL: save the base64 below to a file, then run <code>base64 -d page.b64 | openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -md sha256</code> and ignore the first 40 bytes of output.<code>${b64}</code>` : "";
       pages.push({ title: "Your backup page", chunks, extra });
     }
-    // let the writing finish, so the stamp lands after it
-    if (!reduced()) await sleep(Math.max(0, 1200 - (performance.now() - t0)));
-    stage.className = "stage sealed";
-    burst(stage); goState("done");
+    // let write, fold and flap-close finish (1.7s) so the wax seal lands last; the real work above never waits for this
+    if (!reduced()) await sleep(Math.max(0, 1700 - (performance.now() - t0)));
+    stage.className = "stage sealing sealed";
+    goState("done");
     renderSheets(pages);
     msg.className = "msg ok";
     const spareCount = lastChunks.filter((c) => { const k = parseChunk(c); return k && k.shard >= k.dataCount; }).length;

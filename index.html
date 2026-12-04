@@ -130,35 +130,24 @@
 
   <div class="sealrow">
     <span class="seal-k" aria-hidden="true">封印</span>
-    <button id="go" class="primary big" type="button"><span class="seal-ico" aria-hidden="true"><svg class="seal-splat" viewBox="0 0 80 80" focusable="false"><path d="M40 6l7 15 15-9-4 17 18 1-13 12 14 11-18 2 5 17-16-8-8 16-9-15-16 7 4-17-17-4 14-11L6 26l18-1-3-18 14 9z" fill="#c8102e" stroke="#0d0907" stroke-width="3" stroke-linejoin="round"/><circle cx="8" cy="60" r="3.5" fill="#c8102e" stroke="#0d0907" stroke-width="2"/><circle cx="73" cy="64" r="3" fill="#c8102e" stroke="#0d0907" stroke-width="2"/><circle cx="70" cy="14" r="2.5" fill="#c8102e" stroke="#0d0907" stroke-width="2"/></svg><svg class="seal-stamp" viewBox="0 0 48 56" focusable="false" stroke-linejoin="round"><g stroke="#0d0907" stroke-width="3"><rect x="17" y="2" width="14" height="8" fill="#0d0907"/><path d="M20 10h8l2 16H18z" fill="#f3e9d2"/><rect x="8" y="26" width="32" height="7" fill="#0d0907"/><rect x="11" y="33" width="26" height="15" fill="#c8102e"/></g><rect x="15" y="37" width="18" height="3" fill="#f3e9d2"/><rect x="15" y="42" width="11" height="3" fill="#f3e9d2"/></svg></span><span id="go-label" class="seal-lbl">Seal it and make my pages</span></button>
+    <button id="go" class="primary big" type="button"><span class="seal-ico" aria-hidden="true"><svg class="seal-wax" viewBox="0 0 48 48" focusable="false" stroke-linejoin="round"><path d="M24 3l5 3 6-1 3 5 6 2-1 6 3 5-4 4 0 6-6 2-3 5-6-1-5 3-5-4-6-1-1-6-4-4 3-5-1-6 6-2 3-5 6 1z" fill="#c8102e" stroke="#0d0907" stroke-width="3"/><circle cx="24" cy="24" r="13" fill="none" stroke="#f3e9d2" stroke-width="2.5"/><text x="24" y="31" text-anchor="middle" font-size="19" font-weight="900" fill="#f3e9d2" font-family="'Hiragino Mincho ProN','Yu Mincho',serif">封</text></svg></span><span id="go-label" class="seal-lbl">Seal it and make my pages</span></button>
   </div>
 
   <div id="seal-stage" class="stage" hidden aria-hidden="true">
-    <svg class="seal-art" viewBox="0 0 260 190" role="presentation" focusable="false">
-      <defs>
-        <filter id="rough" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3.5"/></filter>
-        <clipPath id="paperclip"><rect x="80" y="8" width="100" height="174"/></clipPath>
-      </defs>
-      <g class="ofuda">
-        <rect x="88" y="16" width="100" height="174" fill="#c8102e"/>
-        <rect x="80" y="8" width="100" height="174" fill="#f3e9d2" stroke="#0d0907" stroke-width="4"/>
-        <rect x="80" y="8" width="100" height="16" fill="#c8102e"/>
-        <rect x="80" y="166" width="100" height="16" fill="#c8102e"/>
-        <g class="strokes" fill="none" stroke="#0d0907" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
-          <path pathLength="1" d="M100 34 q8 10 0 20 t0 20 t0 20 t0 20 t0 20"/>
-          <path pathLength="1" d="M122 34 q-8 10 0 20 t0 20 t0 20 t0 20 t0 20"/>
-          <path pathLength="1" d="M144 34 q8 10 0 20 t0 20 t0 20 t0 20 t0 20"/>
-          <path pathLength="1" d="M166 34 q-8 10 0 20 t0 20 t0 20 t0 20 t0 20"/>
-        </g>
-        <g clip-path="url(#paperclip)"><rect class="scan" x="80" y="20" width="100" height="6" fill="#c6ff3d" stroke="#0d0907" stroke-width="2"/></g>
-      </g>
-      <g class="hanko" filter="url(#rough)">
-        <rect x="104" y="92" width="60" height="60" fill="#c8102e" stroke="#0d0907" stroke-width="3"/>
-        <rect x="111" y="99" width="46" height="46" fill="none" stroke="#f3e9d2" stroke-width="3"/>
-        <text x="134" y="136" text-anchor="middle" font-size="38" font-weight="900" fill="#f3e9d2" font-family="'Hiragino Mincho ProN','Yu Mincho','Noto Serif CJK JP',serif">封</text>
-      </g>
+    <svg class="seal-art" viewBox="0 0 300 200" role="presentation" focusable="false" stroke-linejoin="round" stroke-linecap="round">
+      <polygon class="flap-a" points="90,94 210,94 150,38" fill="#ff6a00" stroke="#0d0907" stroke-width="4"/>
+      <rect x="90" y="94" width="120" height="88" fill="#c8102e" stroke="#0d0907" stroke-width="4"/>
+      <g class="paper-slide"><g class="paper-fold">
+        <rect x="108" y="14" width="84" height="104" fill="#f3e9d2" stroke="#0d0907" stroke-width="4"/>
+        <rect x="108" y="14" width="84" height="11" fill="#c8102e" stroke="#0d0907" stroke-width="3"/>
+        <g class="ink" fill="none" stroke="#0d0907" stroke-width="3.5"><path pathLength="1" d="M120 30q5-6 10 0t10 0 10 0 10 0 8 0"/><path pathLength="1" d="M120 44q5-6 10 0t10 0 10 0 10 0 10 0"/><path pathLength="1" d="M120 58q5-6 10 0t10 0 10 0 8 0"/><path pathLength="1" d="M120 74q5-6 10 0t10 0 10 0 10 0 10 0"/><path pathLength="1" d="M120 88q5-6 10 0t10 0 10 0"/><path pathLength="1" d="M120 102q5-6 10 0t10 0 10 0 10 0 6 0"/></g>
+        <path class="crease" d="M108 66h84" stroke="#0d0907" stroke-width="4" fill="none"/>
+      </g></g>
+      <g class="env-front"><rect x="90" y="112" width="120" height="70" fill="#f3e9d2" stroke="#0d0907" stroke-width="4"/><path d="M92 180L150 140 208 180" fill="none" stroke="#0d0907" stroke-width="3"/></g>
+      <polygon class="flap-b" points="90,94 210,94 150,150" fill="#ff6a00" stroke="#0d0907" stroke-width="4"/>
+      <g class="waxseal"><circle class="ring" cx="150" cy="146" r="30" fill="none" stroke="#c8102e" stroke-width="4"/><g class="wax"><path d="M150 120l7 4 8-1 5 7 8 3-2 8 5 7-6 6 0 8-8 3-4 7-8-2-7 5-7-5-8 2-4-7-8-3 0-8-6-6 5-7-2-8 8-3 5-7 8 1z" transform="translate(0 0) scale(.9) translate(16.7 14.4)" fill="#c8102e" stroke="#0d0907" stroke-width="4"/><circle cx="150" cy="146" r="14" fill="none" stroke="#f3e9d2" stroke-width="2.5"/><text x="150" y="154" text-anchor="middle" font-size="22" font-weight="900" fill="#f3e9d2" font-family="'Hiragino Mincho ProN','Yu Mincho',serif" stroke="none">封</text></g></g>
     </svg>
-    <span class="stage-cap" aria-hidden="true"><b class="cap-a">Writing your page</b><b class="cap-b">Sealed</b></span>
+    <span class="stage-cap" aria-hidden="true"><b class="cap-a">Writing it down</b><b class="cap-b">Sealed</b></span>
   </div>
 
   <p id="make-msg" class="msg" role="status" aria-live="polite"></p>

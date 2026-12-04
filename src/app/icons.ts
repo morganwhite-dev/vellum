@@ -45,7 +45,7 @@ const repair = () => `${OPEN("repair")}
 /** Pencil writing a squiggle. */
 const pencil = () => `${OPEN("pencil")}
 <path class="pn-line" pathLength="1" d="M6 52q7-14 14 0t14 0 14 0 12 0" fill="none" stroke="${INK}" stroke-width="3.5"/>
-<g class="pn-pen"><g transform="translate(14 52) rotate(38)"><polygon points="0,0 -4.5,-10 4.5,-10" fill="${PAPER}" ${OL}/><polygon points="0,0 -1.7,-4 1.7,-4" fill="${INK}"/><rect x="-4.5" y="-34" width="9" height="24" fill="${PUMPKIN}" ${OL}/><rect x="-4.5" y="-40" width="9" height="6" fill="${VERM}" ${OL}/></g></g>
+<g class="pn-pen"><g transform="translate(14 52) rotate(-34) scale(.72)"><polygon points="0,0 -4.5,-10 4.5,-10" fill="${PAPER}" ${OL}/><polygon points="0,0 -1.7,-4 1.7,-4" fill="${INK}"/><rect x="-4.5" y="-34" width="9" height="24" fill="${PUMPKIN}" ${OL}/><rect x="-4.5" y="-40" width="9" height="6" fill="${VERM}" ${OL}/></g></g>
 </svg>`;
 
 /** A key goes into a round lock plate (seen face-on) and makes a quarter turn about the keyhole. */
