@@ -10,7 +10,7 @@
   --body: Georgia, "Times New Roman", serif;
   --mono: ui-monospace, Menlo, Consolas, monospace;
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .22 0 0 0 0 .08 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='.38'/%3E%3C/svg%3E");
-  --blotch: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='b'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .009' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .38 0 0 0 0 .14 0 0 0 .9 -.25'/%3E%3C/filter%3E%3Crect width='600' height='600' filter='url(%23b)' opacity='.5'/%3E%3C/svg%3E");
+  --blotch: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='b'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .009' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .38 0 0 0 0 .14 0 0 0 .9 -.25'/%3E%3C/filter%3E%3Crect width='600' height='600' filter='url(%23b)' opacity='.5'/%3E%3C/svg%3E");
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -76,7 +76,7 @@ h1 {
 main {
   position: relative; color: var(--ink); padding: 18px 16px 22px; border: 1px solid var(--gold); border-radius: 0 0 14px 14px / 0 0 18px 12px;
   background: var(--blotch), var(--grain), radial-gradient(ellipse at 50% 0, var(--vellum2), var(--parch) 85%);
-  background-blend-mode: multiply, multiply, normal;
+  background-size: 100% 100%, 220px 220px, auto; background-blend-mode: multiply, multiply, normal;
   box-shadow: 0 18px 40px rgba(0, 0, 0, .55), inset 0 0 40px rgba(120, 80, 20, .25), inset 0 0 0 5px rgba(201, 151, 47, .12);
 }
 .step { padding: 4px 0 18px; margin-bottom: 16px; border-bottom: 1px dashed rgba(138, 100, 22, .55); }
