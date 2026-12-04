@@ -4,7 +4,7 @@ Back up your digital life on paper. Encrypted, split across sheets, readable in 
 
 Vellum turns recovery codes, passwords and wallet backups into an encrypted paper sheet. It can split one backup across several sheets so no single sheet reveals anything, and each sheet prints its own plain-English instructions for reading it. Everything runs offline in your browser.
 
-Kiroween 2026 entry, category: **Resurrection** (obsolete tech: paper backups).
+Started during Kiroween 2026 as a Resurrection idea (obsolete tech: paper backups), now a standalone project. Specs and steering were written in Kiro; most of the code was written with Claude from those specs.
 
 Live: https://morganwhite-dev.github.io/vellum/
 

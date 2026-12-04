@@ -1,9 +1,16 @@
-# Social post (Social Blitz Prize)
+# LinkedIn post (draft)
 
-Post on any platform today. The hashtag must be at the very start.
+Post the demo video natively on LinkedIn (upload the mp4 from ~/Projects/vellum-demo/out/). Edit freely.
 
 ```
-#KiroweenHackathon26 Vellum turns the recovery keys on your laptop into an encrypted paper backup: passphrase seal, optional split across pages, spare pieces that rebuild torn squares, and a phone camera that restores it. All in the browser, nothing uploaded. Kiro's spec mode made me define the byte formats and error cases before any code existed, and that discipline is what kept the crypto honest. https://morganwhite-dev.github.io/vellum/
-```
+I built Vellum: it turns the recovery keys sitting on your laptop into an encrypted paper backup.
 
-After posting, paste the post URL into the Devpost form.
+Passphrase seal, optional split across sheets (any 2 of 3 unlock it), spare pieces that rebuild smudged squares, and a normal phone camera opens the restore. Everything runs in your browser. Nothing is uploaded.
+
+How it was built: I wrote the specs and steering in Kiro (seal, split, page, restore, with the byte formats and error cases defined before any code), then used Claude to implement and test from those specs.
+
+Try it with fake data: https://morganwhite-dev.github.io/vellum/
+Code: https://github.com/morganwhite-dev/vellum
+
+#KiroweenHackathon26 (started for the hackathon, shared as a project)
+```

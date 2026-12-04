@@ -481,8 +481,8 @@ details.paste button { margin-top: 12px; }
 .wizbar .wz[aria-current=step] { color: var(--ink); background: var(--lime); border-color: var(--ink); box-shadow: 6px 6px 0 var(--paper); transform: translate(-1px, -1px); }
 .wizbar .wz[aria-current=step] .wz-n { color: var(--paper); background: var(--ink); border-color: var(--ink); }
 .wizbar .wz.done { color: var(--ink); background: var(--paper2); border-color: var(--ink); box-shadow: 4px 4px 0 var(--lime); }
-.wizbar .wz.done .wz-n { font-size: 0; background: var(--lime); }
-.wizbar .wz.done .wz-n::before { content: "\2713"; font: 900 1.1rem var(--sign); color: var(--ink); }
+.wizbar .wz.done .wz-n { display: flex; align-items: center; justify-content: center; font-size: 0; background: var(--lime); }
+.wizbar .wz.done .wz-n::before { content: "\2713"; font: 900 1.1rem/1 var(--sign); color: var(--ink); }
 .wizbar .wz.off { color: #cdbf9f; cursor: not-allowed; border-style: solid; border-color: #6e5f50; box-shadow: none; }
 .wizbar .wz.off .wz-n { background: #6e5f50; color: var(--paper); border-color: #6e5f50; }
 .wiznav { display: flex; gap: 14px; align-items: stretch; margin-top: 28px; }
