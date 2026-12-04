@@ -48,10 +48,12 @@ const pencil = () => `${OPEN("pencil")}
 <g class="pn-pen"><g transform="translate(14 52) rotate(38)"><polygon points="0,0 -4.5,-10 4.5,-10" fill="${PAPER}" ${OL}/><polygon points="0,0 -1.7,-4 1.7,-4" fill="${INK}"/><rect x="-4.5" y="-34" width="9" height="24" fill="${PUMPKIN}" ${OL}/><rect x="-4.5" y="-40" width="9" height="6" fill="${VERM}" ${OL}/></g></g>
 </svg>`;
 
-/** A key slides into a lock and turns. */
+/** A key goes into a round lock plate (seen face-on) and makes a quarter turn about the keyhole. */
 const key = () => `${OPEN("key")}
-<circle cx="30" cy="32" r="20" fill="${PAPER}" ${OL}/><rect x="28" y="24" width="4" height="16" fill="${INK}"/>
-<g class="ky-key"><rect x="30" y="29" width="26" height="6" fill="${LIME}" ${OL} stroke-width="2.5"/><rect x="38" y="35" width="4" height="7" fill="${LIME}" ${OL} stroke-width="2.5"/><rect x="46" y="35" width="4" height="5" fill="${LIME}" ${OL} stroke-width="2.5"/><circle cx="57" cy="32" r="6" fill="${LIME}" ${OL}/></g>
+<circle cx="32" cy="32" r="26" fill="${PAPER}" ${OL}/>
+<rect x="30" y="3" width="4" height="7" fill="${INK}"/><rect x="54" y="30" width="7" height="4" fill="${INK}"/>
+<circle cx="32" cy="32" r="5" fill="${INK}"/><rect x="30.5" y="32" width="3" height="9" fill="${INK}"/>
+<g class="ky-key"><rect x="9" y="26" width="46" height="12" rx="6" fill="${LIME}" ${OL} stroke-width="2.5"/><circle cx="32" cy="32" r="3" fill="${INK}"/><rect x="44" y="28.5" width="6" height="7" fill="${INK}" opacity=".0"/></g>
 </svg>`;
 
 /** Three pages slide apart along dashed cut lines. */
