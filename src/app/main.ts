@@ -353,7 +353,7 @@ $("cam").onclick = async () => {
 const restoreSteps = Array.from(document.querySelectorAll<HTMLElement>("#restore > .step"));
 const rs = makeWizard($("restore"), [
   { el: restoreSteps[0], title: "Add pages", next: "Next: unlock", ok: () => !$("unlock").hidden, focus: "cam" },
-  { el: restoreSteps[1], title: "Unlock", ok: () => !$("result").hidden, focus: "rpass" },
+  { el: restoreSteps[1], title: "Unlock", next: "Next: read it", ok: () => !$("result").hidden, focus: "rpass" },
   { el: restoreSteps[2], title: "Read", focus: "reveal" },
 ], "Steps for opening a backup", (i) => { if (i !== 0 && stream) $("cam").click(); });
 $("rpass").addEventListener("keydown", (e) => {
