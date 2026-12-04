@@ -85,25 +85,64 @@ function splitRead() {
   const on = ($("dosplit") as HTMLInputElement).checked;
   return { on, k: Number(($("k") as HTMLInputElement).value), n: Number(($("n") as HTMLInputElement).value) };
 }
+const CHECK = `<svg class="chk" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 13l6 6L21 5" fill="none" stroke="#0d0907" stroke-width="5" stroke-linecap="square" stroke-linejoin="miter"/></svg>`;
+/** One full-colour page charm: lime + check when it is needed, orange + hanko tag when it can be lost. */
+function pgItem(i: number, need: boolean): string {
+  return need
+    ? `<span class="pgi need"><span class="pg"><b>${i}</b>${CHECK}</span><span class="tag">needed</span></span>`
+    : `<span class="pgi spare"><span class="pg"><b>${i}</b><i class="kan">札</i></span><span class="tag">spare, can be lost</span></span>`;
+}
 function renderSplit() {
   const { on, k, n } = splitRead(); const viz = $("splitviz"); const note = $("splitnote");
   $("splitopts").hidden = !on;
   viz.classList.toggle("single", !on);
   if (!on) {
-    viz.innerHTML = `<span class="pg lit">1</span>`;
+    viz.innerHTML = pgItem(1, true);
     note.textContent = "One page holds everything. Simple, but if it is lost, so is the backup.";
     return;
   }
   const ok = Number.isInteger(k) && Number.isInteger(n) && k >= 2 && n <= 9 && k <= n;
   if (!ok) { viz.innerHTML = ""; note.textContent = "Pages needed must be at least 2, and no more than pages to print (9 at most)."; return; }
   let h = "";
-  for (let i = 1; i <= n; i++) h += `<span class="pg ${i <= k ? "lit" : "lost"}">${i}</span>`;
+  for (let i = 1; i <= n; i++) h += pgItem(i, i <= k);
   viz.innerHTML = h;
   note.textContent = n === k
     ? `Print ${n} pages. You need all ${n} to unlock it, so losing even one ends it. Raise "pages to print" to allow for a lost page.`
-    : `Print ${n} pages. Any ${k} of them unlock the backup, so you can lose ${n - k} (the faded ones) and still be fine.`;
+    : `Print ${n} pages. Any ${k} of them unlock the backup, so you can lose ${n - k} (the orange ones) and still be fine.`;
 }
 for (const id of ["dosplit", "k", "n"]) $(id).addEventListener("input", renderSplit);
+
+// themed steppers: buttons nudge the number, typing and arrow keys still work, k never goes above n
+function bump(id: "k" | "n", dir: number) {
+  const k = $<HTMLInputElement>("k"), n = $<HTMLInputElement>("n");
+  const el = id === "k" ? k : n;
+  const cur = Number(el.value); const base = Number.isInteger(cur) ? cur : Number(el.defaultValue);
+  const lo = id === "n" ? Math.max(2, Number(k.value) || 2) : 2;
+  const hi = id === "k" ? Math.min(9, Number(n.value) || 9) : 9;
+  el.value = String(Math.min(hi, Math.max(lo, base + dir)));
+  el.dispatchEvent(new Event("input", { bubbles: true }));
+  stepLimits();
+}
+function stepLimits() {
+  const k = Number(($("k") as HTMLInputElement).value);
+  const n = Number(($("n") as HTMLInputElement).value);
+  const set = (id: string, dir: number, off: boolean) => document.querySelector(`.stp[data-step="${id}"][data-dir="${dir}"]`)?.setAttribute("aria-disabled", String(off));
+  set("k", -1, k <= 2); set("k", 1, k >= n || k >= 9);
+  set("n", -1, n <= 2 || n <= k); set("n", 1, n >= 9);
+}
+for (const b of Array.from(document.querySelectorAll<HTMLButtonElement>(".stp"))) {
+  b.onclick = () => { if (b.getAttribute("aria-disabled") !== "true") bump(b.dataset.step as "k" | "n", Number(b.dataset.dir)); };
+}
+// leaving a field settles it into range, and pulls k down if it was typed above n
+for (const id of ["k", "n"]) $(id).addEventListener("change", () => {
+  const k = $<HTMLInputElement>("k"), n = $<HTMLInputElement>("n");
+  const fix = (el: HTMLInputElement) => { const v = Number(el.value); el.value = String(Number.isInteger(v) ? Math.min(9, Math.max(2, v)) : Number(el.defaultValue)); };
+  fix(k); fix(n);
+  if (Number(k.value) > Number(n.value)) k.value = n.value;
+  renderSplit();
+});
+for (const id of ["k", "n"]) $(id).addEventListener("input", stepLimits);
+stepLimits();
 renderSplit(); inkWell();
 
 // ---------- make ----------
@@ -145,9 +184,19 @@ function renderSheets(pages: PageDef[]) {
 }
 
 $("sample").onclick = () => { ($("secret") as HTMLTextAreaElement).value = SAMPLE; $("secret").focus(); };
+const GO_TEXT = "Seal it and make my pages";
+let goTimer = 0;
+/** Seal button states: "" idle, "slam" stamp down + working, "done" sealed. Pure styling, never blocks the work. */
+function goState(state: "" | "slam" | "done") {
+  const b = $("go"); window.clearTimeout(goTimer);
+  b.classList.remove("slam", "done"); if (state) b.classList.add(state);
+  $("go-label").textContent = state === "slam" ? "Sealing..." : state === "done" ? "Sealed!" : GO_TEXT;
+  if (state === "done") goTimer = window.setTimeout(() => goState(""), 1800);
+}
 $("go").onclick = async () => {
   const msg = $("make-msg"); msg.className = "msg"; msg.textContent = "";
   const btn = $<HTMLButtonElement>("go"); const stage = $("seal-stage");
+  goState("");
   try {
     const secret = ($("secret") as HTMLTextAreaElement).value;
     const pass = ($("pass") as HTMLInputElement).value;
@@ -157,7 +206,7 @@ $("go").onclick = async () => {
     if (sp.on && !(Number.isInteger(sp.k) && Number.isInteger(sp.n) && sp.k >= 2 && sp.n <= 9 && sp.k <= sp.n)) {
       $("k").focus(); throw new Error("Check step 3: pages needed must be 2 or more, and no more than pages to print (9 at most).");
     }
-    btn.disabled = true; btn.setAttribute("aria-busy", "true");
+    btn.disabled = true; btn.setAttribute("aria-busy", "true"); goState("slam");
     $("sheets").innerHTML = ""; $("explainer").hidden = true; $("sheets-title").hidden = true; $("make-actions").hidden = true;
     stage.hidden = false; stage.className = "stage sealing";
     msg.textContent = "Sealing your pages. This takes a moment on purpose...";
@@ -185,13 +234,13 @@ $("go").onclick = async () => {
     // let the writing finish, so the stamp lands after it
     if (!reduced()) await sleep(Math.max(0, 1200 - (performance.now() - t0)));
     stage.className = "stage sealed";
-    burst(stage);
+    burst(stage); goState("done");
     renderSheets(pages);
     msg.className = "msg ok";
     const spareCount = lastChunks.filter((c) => { const k = parseChunk(c); return k && k.shard >= k.dataCount; }).length;
     msg.textContent = `Sealed. ${plural(pages.length, "page")} made, ${plural(lastChunks.length, "piece")} in all (${spareCount} of them spares). Print them, then use tab 2 to check they work.`;
   } catch (e) {
-    stage.hidden = true; stage.className = "stage";
+    stage.hidden = true; stage.className = "stage"; goState("");
     msg.className = "msg err"; msg.textContent = friendly(e);
   } finally { btn.disabled = false; btn.removeAttribute("aria-busy"); }
 };
