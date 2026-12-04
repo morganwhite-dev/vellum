@@ -18,7 +18,7 @@ Vellum turns a digital secret (a seed phrase, recovery codes, a key) into printa
 - **Split (optional):** Shamir secret sharing over GF(256). Make 3 pages and any 2 unlock it. One lost or stolen page reveals nothing.
 - **Page:** each page becomes QR codes laid out on US Letter, with a plain-English "how to read this page" panel (and an `openssl` command for single-page backups).
 - **Repair:** every page carries spare pieces (Reed-Solomon style erasure code over GF(256)). Smudged, torn or unscanned pieces are rebuilt.
-- **Restore:** scan with a camera, upload photos, or paste text. Pieces can arrive in any order. The secret stays hidden until you tap reveal and is wiped after 60 seconds.
+- **Restore:** every QR is a link, so a normal phone camera opens Vellum and adds the piece. Or scan in-app, upload photos, or paste text. Pieces can arrive in any order. The secret stays hidden until you tap reveal and is wiped after 60 seconds.
 Everything runs offline in the browser. Nothing is uploaded.
 
 ## How we built it
@@ -33,7 +33,7 @@ See docs/kiro-writeup.md in the repo. Honest summary: specs and steering were wr
 - A repair code that is provably recoverable from any k pieces (Cauchy matrix).
 
 ## What's next
-Typed-text fallback sheets, 300 dpi print and phone scan testing on real hardware, and a hardware-keyed option.
+Typed-text fallback sheets, wider print and phone scan testing, and a hardware-keyed option.
 
 ## Built with
 TypeScript, Vite, WebCrypto, Vitest, fast-check, qrcode-generator (MIT), jsQR (Apache-2.0), Kiro

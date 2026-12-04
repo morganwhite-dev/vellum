@@ -240,7 +240,7 @@ $("go").onclick = async () => {
     renderSheets(pages);
     msg.className = "msg ok";
     const spareCount = lastChunks.filter((c) => { const k = parseChunk(c); return k && k.shard >= k.dataCount; }).length;
-    msg.textContent = `Sealed. ${plural(pages.length, "page")} made, ${plural(lastChunks.length, "piece")} in all (${spareCount} of them spares). Print them, then switch to "Open an existing backup" at the top to check they work.`;
+    msg.textContent = `Sealed. ${plural(pages.length, "page")} made, ${plural(lastChunks.length, "piece")} in all (${spareCount} of them spares). Print them, then choose "I have a printed backup to open" at the top to check they work.`;
   } catch (e) {
     stage.hidden = true; stage.className = "stage"; goState("");
     msg.className = "msg err"; msg.textContent = friendly(e);
@@ -318,7 +318,7 @@ $("cam").onclick = async () => {
 };
 
 $("demo").onclick = async () => {
-  if (!lastChunks.length) { note("Make a backup first (\"Make a new backup\" at the top), then come back and use this.", "err"); return; }
+  if (!lastChunks.length) { note("Make a backup first (choose \"I have secrets to protect\" at the top), then come back and use this.", "err"); return; }
   // On every page, smudge one piece and lose another: the spare pieces should rebuild both.
   col.c = new Collector();
   const seen = new Map<string, number>();

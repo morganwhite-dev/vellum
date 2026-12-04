@@ -57,21 +57,20 @@
   <span><strong>Nothing leaves this browser.</strong> No uploads, no accounts, works offline. Use fake data to try it.</span>
 </p>
 
-<section class="how" aria-labelledby="howh">
-  <h2 id="howh" class="how-title">How it works</h2>
-  <ol class="how-list">
-    <li><span class="ic" data-icon="lock"></span><b>Lock</b><span>Your secret is scrambled with a passphrase only you know.</span></li>
-    <li><span class="ic" data-icon="split"></span><b>Split</b><span>Spread it over a few pages. Any 2 of 3 can unlock it.</span></li>
-    <li><span class="ic" data-icon="print"></span><b>Print</b><span>Each page is a sheet of small squares, called pieces.</span></li>
-    <li><span class="ic" data-icon="repair"></span><b>Restore</b><span>Scan the pages back in. Torn or stained pieces are rebuilt from the spares.</span></li>
-  </ol>
-</section>
 
-<p class="pick" id="pick">What do you want to do? Pick one.</p>
-<nav class="tabs" role="tablist" aria-labelledby="pick">
-  <button id="tab-make" class="on" role="tab" aria-selected="true" aria-controls="make">Make a new backup</button>
-  <span class="or" aria-hidden="true">or</span>
-  <button id="tab-restore" role="tab" aria-selected="false" aria-controls="restore" tabindex="-1">Open an existing backup</button>
+
+<p class="pick" id="pick">What brings you here? Choose one.</p>
+<nav class="tabs choices" role="tablist" aria-labelledby="pick">
+  <button id="tab-make" class="choice c-make on" role="tab" aria-selected="true" aria-controls="make">
+    <span class="ch-ic" data-icon="lock" aria-hidden="true"></span>
+    <span class="ch-txt"><span class="ch-k">I have secrets to protect</span><span class="ch-s">Lock them up and print a paper backup.</span></span>
+    <span class="ch-on" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M4 13l6 6L21 5"/></svg>Chosen</span>
+  </button>
+  <button id="tab-restore" class="choice c-open" role="tab" aria-selected="false" aria-controls="restore" tabindex="-1">
+    <span class="ch-ic" data-icon="scan" aria-hidden="true"></span>
+    <span class="ch-txt"><span class="ch-k">I have a printed backup to open</span><span class="ch-s">Scan your pages and get the secret back.</span></span>
+    <span class="ch-on" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M4 13l6 6L21 5"/></svg>Chosen</span>
+  </button>
 </nav>
 
 <div id="app">
@@ -182,12 +181,12 @@
         <rect x="20" y="196" width="194" height="40" fill="none" stroke="#000" stroke-width="2"/><path d="M28 207h178M28 217h150M28 227h164" stroke="#555" stroke-width="3"/>
         <g stroke="#0d0907" stroke-width="3" fill="none"><path d="M248 72H218"/><path d="M248 144H218"/><path d="M248 216H230"/></g>
         <g fill="#c8102e" stroke="#0d0907" stroke-width="3"><circle cx="262" cy="72" r="15"/><circle cx="262" cy="144" r="15"/><circle cx="262" cy="216" r="15"/></g>
-        <g fill="#f3e9d2" font-family="Impact, Arial Narrow, sans-serif" font-size="20" text-anchor="middle"><text x="262" y="79">1</text><text x="262" y="151">2</text><text x="262" y="223">3</text></g>
+        <g fill="#f3e9d2" font-family="Impact, Arial Narrow, sans-serif" font-size="20" text-anchor="middle"><text x="262" y="79">A</text><text x="262" y="151">B</text><text x="262" y="223">C</text></g>
       </svg>
       <ol class="ex-list">
-        <li><b aria-hidden="true">1</b><div><strong>A piece.</strong> One piece of your page. Scan it with a normal phone camera: it opens a link to Vellum and adds the piece.</div></li>
-        <li><b aria-hidden="true">2</b><div><strong>A spare piece.</strong> Spares let Vellum rebuild a piece that gets torn or stained.</div></li>
-        <li><b aria-hidden="true">3</b><div><strong>The how-to panel.</strong> Instructions for whoever finds this page in 30 years.</div></li>
+        <li><b aria-hidden="true">A</b><div><strong>A piece.</strong> One piece of your page. Scan it with a normal phone camera: it opens a link to Vellum and adds the piece.</div></li>
+        <li><b aria-hidden="true">B</b><div><strong>A spare piece.</strong> Spares let Vellum rebuild a piece that gets torn or stained.</div></li>
+        <li><b aria-hidden="true">C</b><div><strong>The how-to panel.</strong> Instructions for whoever finds this page in 30 years.</div></li>
       </ol>
     </div>
   </section>
@@ -195,7 +194,7 @@
   <div id="sheets"></div>
   <div class="actions" id="make-actions" hidden>
     <button id="print" class="primary" type="button" hidden>Print these pages</button>
-    <p class="hint small">Print on plain paper, black ink, no scaling. Then switch to "Open an existing backup" at the top to check that it works before you trust it.</p>
+    <p class="hint small">Print on plain paper, black ink, no scaling. Then choose "I have a printed backup to open" at the top to check that it works before you trust it.</p>
   </div>
 </main>
 
@@ -204,25 +203,30 @@
   <section class="step" aria-labelledby="r1h">
     <span class="vtag" aria-hidden="true">集める</span>
     <h2 id="r1h"><span class="num" aria-hidden="true">1</span><span class="ic" data-icon="scan"></span><span><span class="sr">Step 1: </span>Add your pages</span></h2>
-    <p class="hint">Scan them with the camera, upload photos, or paste text. Any order is fine and repeats are ignored. Torn or stained pieces are rebuilt from the spares.</p>
-    <div class="row">
-      <button id="cam" type="button">Scan with camera</button>
-      <label class="btn alt" id="files-label">Upload photos <input id="files" type="file" accept="image/*" multiple /></label>
+    <p class="hint lead">Scanned with your phone camera already? The pieces appear here. Any order is fine, repeats are ignored, and torn or stained pieces are rebuilt from the spares.</p>
+    <div class="addzone">
+      <button id="cam" class="primary big" type="button">Scan with camera</button>
+      <video id="video" playsinline muted hidden aria-label="Camera view for scanning pages"></video>
+      <div class="more">
+        <p class="more-t" id="more-t">Other ways to add pages</p>
+        <div class="more-row" role="group" aria-labelledby="more-t">
+          <label class="btn alt" id="files-label">Upload photos <input id="files" type="file" accept="image/*" multiple /></label>
+        </div>
+        <details class="paste">
+          <summary>Paste text from a damaged page</summary>
+          <label for="paste" class="lbl">Text from the pieces</label>
+          <textarea id="paste" rows="3" spellcheck="false" placeholder="Paste the text of one or more pieces here."></textarea>
+          <button id="addpaste" class="ghost" type="button">Add pasted text</button>
+        </details>
+      </div>
     </div>
-    <p class="hint small"><button id="startover" class="ghost" type="button">Start over</button> Pieces you scan are kept in this browser until you unlock or start over.</p>
-    <video id="video" playsinline muted hidden aria-label="Camera view for scanning pages"></video>
-    <details class="paste">
-      <summary>Or paste text from a damaged page</summary>
-      <label for="paste" class="lbl">Text from the pieces</label>
-      <textarea id="paste" rows="3" spellcheck="false" placeholder="Paste the text of one or more pieces here."></textarea>
-      <button id="addpaste" class="ghost" type="button">Add pasted text</button>
-    </details>
     <div class="demo-corner">
       <p class="hint small"><strong>Demo corner.</strong> Smudges one piece on every page of the backup you just made and loses another, then watches the spares rebuild them. One click.</p>
       <button id="demo" class="ghost" type="button">Simulate damage (demo)</button>
     </div>
     <h3 class="sub">Pages found so far</h3>
     <div id="progress"><p class="empty">Nothing here yet. Add a page above and it will show up here.</p></div>
+    <div class="quiet"><p class="hint small">Pieces you scan are kept in this browser until you unlock or start over.</p><button id="startover" class="linkbtn" type="button">Start over</button></div>
   </section>
 
   <section class="step" aria-labelledby="r2h">
@@ -258,6 +262,16 @@
   </section>
 </main>
 </div>
+
+<section class="how" aria-labelledby="howh">
+  <h2 id="howh" class="how-title">How Vellum works</h2>
+  <ul class="how-list">
+    <li><span class="ic" data-icon="lock"></span><b>Lock</b><span>Your secret is scrambled with a passphrase only you know.</span></li>
+    <li><span class="ic" data-icon="split"></span><b>Split</b><span>Spread it over a few pages. Any 2 of 3 can unlock it.</span></li>
+    <li><span class="ic" data-icon="print"></span><b>Print</b><span>Each page is a sheet of small squares, called pieces.</span></li>
+    <li><span class="ic" data-icon="repair"></span><b>Restore</b><span>Scan the pages back in. Torn or stained pieces are rebuilt from the spares.</span></li>
+  </ul>
+</section>
 
 <footer class="foot"><p>Paper outlives clouds. Open all night, ghosts welcome.</p></footer>
 </div>
