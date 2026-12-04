@@ -505,3 +505,5 @@ details.paste button { margin-top: 12px; }
 
 #cam.nudge { animation: cam-nudge 1.1s ease-out 2; }
 @keyframes cam-nudge { 0%, 100% { box-shadow: 6px 6px 0 var(--ink); } 50% { box-shadow: 0 0 0 6px var(--lime), 6px 6px 0 var(--ink); } }
+
+.camhint { margin: 10px 0 0; padding: 10px 14px; font: 700 1rem/1.4 var(--body); color: var(--ink); background: var(--lime); border: 3px solid var(--ink); }

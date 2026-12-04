@@ -207,6 +207,7 @@
     <div class="addzone">
       <button id="cam" class="primary big" type="button">Scan with camera</button>
       <video id="video" playsinline muted hidden aria-label="Camera view for scanning pages"></video>
+      <p id="camhint" class="camhint" role="status" aria-live="polite" hidden></p>
       <div class="more">
         <p class="more-t" id="more-t">Other ways to add pages</p>
         <div class="more-row" role="group" aria-labelledby="more-t">
@@ -232,7 +233,7 @@
   <section class="step" aria-labelledby="r2h">
     <span class="vtag" aria-hidden="true">解封</span>
     <h2 id="r2h"><span class="num" aria-hidden="true">2</span><span class="ic" data-icon="unlock"></span><span><span class="sr">Step 2: </span>Unlock the secret</span></h2>
-    <p id="unlock-hint" class="hint">Locked for now. When all the pages you need are here, a passphrase box appears.</p>
+    <p id="unlock-hint" class="hint">Locked for now. When all the pages you need are here, a passphrase box appears. Your secret then shows for 60 seconds before it wipes itself.</p>
     <div id="unlock" hidden>
       <label for="rpass" class="lbl">Passphrase</label>
       <div class="pw">
@@ -240,6 +241,7 @@
         <button type="button" class="eye ghost" data-toggle="rpass" aria-controls="rpass" aria-pressed="false">Show</button>
       </div>
       <button id="unlockbtn" class="primary big" type="button">Unlock</button>
+      <p class="hint small">Once unlocked, your secret stays on screen for 60 seconds, then wipes itself. Nothing is saved.</p>
     </div>
     <p id="restore-msg" class="msg" role="status" aria-live="polite"></p>
   </section>

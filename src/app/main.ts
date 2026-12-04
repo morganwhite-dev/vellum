@@ -273,6 +273,7 @@ async function refresh() {
   const envelope = await col.c.rebuild().catch((e) => { note(friendly(e), "err"); return null; });
   $("unlock").hidden = !envelope; $("unlock-hint").hidden = !!envelope;
   if (envelope) note("All the pages you need are here. Enter the passphrase to unlock.", "ok");
+  camGuide();
 }
 
 const PIECE_RE = /VLP2(?:\.[A-Za-z0-9_-]+){12}/g;
@@ -306,15 +307,24 @@ $("files").onchange = async (e) => {
 $("addpaste").onclick = () => addTexts(($("paste") as HTMLTextAreaElement).value.split(/\s+/).filter(Boolean));
 
 let stream: MediaStream | null = null, timer = 0;
+function camGuide() {
+  const el = $("camhint");
+  if (!stream) { el.hidden = true; return; }
+  el.hidden = false;
+  const g = col.c.status()[0];
+  el.textContent = g
+    ? (g.complete ? "Got everything this page needs. Scroll down and enter the passphrase." : `Found ${g.received} of ${g.total} pieces. Keep the camera on the printed squares.`)
+    : "Point the camera at the black-and-white squares on your printed sheet. Hold steady, and back off a little so several squares fit in view.";
+}
 $("cam").onclick = async () => {
   const v = $("video") as HTMLVideoElement; const cam = $("cam");
-  if (stream) { stream.getTracks().forEach((t) => t.stop()); stream = null; v.hidden = true; clearInterval(timer); cam.textContent = "Scan with camera"; return; }
+  if (stream) { stream.getTracks().forEach((t) => t.stop()); stream = null; v.hidden = true; clearInterval(timer); cam.textContent = "Scan with camera"; camGuide(); return; }
   try {
     stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
-    v.srcObject = stream; v.hidden = false; await v.play(); cam.textContent = "Stop camera";
+    v.srcObject = stream; v.hidden = false; await v.play(); cam.textContent = "Stop camera"; camGuide();
     const cv = document.createElement("canvas");
     timer = window.setInterval(() => { if (v.videoWidth) { const t = scanVideoFrame(v, cv); if (t.length) addTexts(t); } }, 400);
-  } catch { note("The camera is not available. Upload photos or paste text instead.", "err"); cam.textContent = "Scan with camera"; }
+  } catch { note("The camera is not available. Upload photos or paste text instead.", "err"); cam.textContent = "Scan with camera"; camGuide(); }
 };
 
 $("demo").onclick = async () => {
@@ -400,7 +410,7 @@ function takeHash() {
     if ($("unlock").hidden) {
       note(g ? `Got it: ${g.received} of ${g.total} pieces. Tap "Scan with camera" below and sweep it across the rest of the squares, or scan them one by one with your phone camera.` : "Piece added.");
       const cam = $("cam");
-      cam.scrollIntoView({ block: "center", behavior: reduced() ? "auto" : "smooth" });
+      $("progress").scrollIntoView({ block: "center", behavior: reduced() ? "auto" : "smooth" });
       cam.classList.remove("nudge"); void cam.offsetWidth; cam.classList.add("nudge");
     } else {
       $("rpass").scrollIntoView({ block: "center", behavior: reduced() ? "auto" : "smooth" });
