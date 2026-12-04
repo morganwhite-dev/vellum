@@ -25,7 +25,7 @@ Everything runs offline in the browser. Nothing is uploaded.
 TypeScript + Vite static site, WebCrypto, Vitest and fast-check. Four Kiro specs (seal, split, page, restore) with steering files defined the byte formats, error taxonomy and correctness properties first. The code and tests follow them: 40+ tests including property-based tests for round trips, corruption detection, mixed sets, and repair up to the spare limit.
 
 ## How we used Kiro
-See docs/kiro-writeup.md in the repo. Kiro spec mode produced the four specs and the steering files, and the first seal scaffolding came from Kiro. The remaining implementation and the UI were built from those specs.
+See docs/kiro-writeup.md in the repo. Kiro spec mode produced the four specs and the steering files, and the first seal scaffolding came from Kiro. Claude wrote the rest of the implementation, the tests and the UI from those specs.
 
 ## Challenges
 - Keeping one error message for wrong passphrase vs damaged page without leaking which.

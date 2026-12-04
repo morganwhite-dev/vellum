@@ -1,6 +1,6 @@
 # How Kiro was used on Vellum
 
-Kiro designed Vellum: the four specs, the steering files and the first seal scaffolding were made in Kiro. The remaining code, tests and UI were built from those specs outside Kiro. The specs are the source of truth for the code, and the tests trace back to the spec's correctness properties.
+**Kiro designed Vellum; Claude wrote most of the code.** In Kiro: the four specs (seal, split, page, restore), the steering files, and the first seal scaffolding. In Claude (outside Kiro): the rest of the implementation, the tests and the UI, built from Kiro's specs. The specs are the source of truth for the code, and the tests trace back to the spec's correctness properties.
 
 ## Kiro apps used
 - **Kiro IDE** (installed 2026-11-28): spec mode for all four specs, steering files, and the first seal scaffolding (`src/seal/crypto.ts`, `envelope.ts`, `format.ts`, `errors.ts`).

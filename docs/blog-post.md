@@ -14,7 +14,7 @@ Most of us keep our recovery keys in a file on the same laptop they protect. Whe
 
 **Working with Kiro.** I started in spec mode. Four specs (seal, split, page, restore) forced me to write down the byte formats, the error taxonomy and the correctness properties before any code existed. Steering files kept every later step consistent. Property-based tests then checked the claims the specs made: round trips, corruption detection, mixed page sets, and repair up to the spare limit.
 
-**How the work split.** Kiro produced the specs, the steering files and the first seal scaffold. I built the rest of the implementation and the interface from those specs.
+**How the work split.** Kiro produced the specs, the steering files and the first seal scaffold. Claude wrote the rest of the implementation, the tests and the interface from those specs.
 
 **What I learned.** Writing the failure cases first is the part that stuck. The wrong-passphrase and damaged-page cases give the same message by design, and that decision lived in a spec before it lived in code.
 
