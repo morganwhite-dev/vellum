@@ -174,11 +174,11 @@ details.paste button { margin-top: 8px; }
 .demo-corner .hint { margin-top: 0; }
 #progress { min-height: 3em; }
 .empty { margin: 6px 0; padding: 14px; text-align: center; font-style: italic; color: var(--ink-soft); border: 1px dashed rgba(138, 100, 22, .6); border-radius: 8px; }
-.grp { margin: 10px 0; padding: 8px 10px 10px; border-radius: 8px; background: rgba(255, 250, 236, .6); border: 1px solid rgba(138, 100, 22, .45); animation: slidein .45s both; }
+.grp { margin: 10px 0; padding: 8px 10px 10px; border-radius: 8px; background: rgba(255, 250, 236, .6); border: 1px solid rgba(138, 100, 22, .45); }
 .grp-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-weight: 700; font-size: .98rem; }
 .grp-top small { font-weight: 400; color: var(--ink-soft); font-size: .88rem; }
 .ribbon { position: relative; height: 22px; margin-top: 6px; background: rgba(36, 23, 16, .16); box-shadow: inset 0 2px 3px rgba(0, 0, 0, .3); clip-path: polygon(0 0, 100% 0, calc(100% - 11px) 50%, 100% 100%, 0 100%); }
-.ribbon i { display: block; height: 100%; min-width: 0; background: repeating-linear-gradient(90deg, transparent 0 9px, rgba(232, 200, 112, .55) 9px 11px), linear-gradient(var(--blood2), var(--blood)); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .25); transition: width .7s cubic-bezier(.3, .8, .3, 1); }
+.ribbon i { display: block; height: 100%; min-width: 0; background: repeating-linear-gradient(90deg, transparent 0 9px, rgba(232, 200, 112, .55) 9px 11px), linear-gradient(var(--blood2), var(--blood)); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .25); animation: fill .9s cubic-bezier(.3, .8, .3, 1) both; }
 .grp.done .ribbon i { background: repeating-linear-gradient(90deg, transparent 0 9px, rgba(255, 255, 255, .35) 9px 11px), linear-gradient(#f2d98c, #c9972f); }
 .grp.done .grp-top::after { content: "complete"; order: 3; font: italic 700 .8rem var(--display); color: var(--gold-deep); }
 
@@ -230,6 +230,7 @@ details.paste button { margin-top: 8px; }
 @keyframes stamp { 0% { transform: translateY(-46px) scale(1.9) rotate(-14deg); opacity: 0 } 55% { transform: translateY(0) scale(.88) rotate(2deg); opacity: 1 } 78% { transform: scale(1.05) } 100% { transform: none; opacity: 1 } }
 @keyframes ripple { from { transform: scale(1); opacity: .8 } to { transform: scale(1.9); opacity: 0 } }
 @keyframes slidein { from { opacity: 0; transform: translateY(40px) rotate(var(--tilt, 0deg)) } to { opacity: 1; transform: none } }
+@keyframes fill { from { width: 0 } }
 @keyframes deal { from { transform: translateY(46px) rotate(var(--tilt, 0deg)) } to { transform: none } }
 @keyframes rise { 0% { box-shadow: 0 0 0 0 rgba(191, 240, 212, 0); transform: translateY(14px); opacity: .3 } 50% { box-shadow: 0 0 46px 10px rgba(191, 240, 212, .55) } 100% { box-shadow: 0 0 18px 2px rgba(191, 240, 212, .22); transform: none; opacity: 1 } }
 @keyframes ghost { 0% { opacity: 0; transform: translateY(30px) scale(.8) } 25% { opacity: .85 } 100% { opacity: 0; transform: translateY(-26px) scale(1.1) rotate(6deg) } }
