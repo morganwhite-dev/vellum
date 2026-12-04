@@ -3,29 +3,57 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta name="theme-color" content="#1b110b" />
+<meta name="theme-color" content="#0d0907" />
 <title>Vellum: paper backups that outlive the cloud</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230d0907'/%3E%3Cellipse cx='16' cy='18' rx='12' ry='10' fill='%23ff6a00'/%3E%3Cpath d='M9 15l5-2-2 5zM23 15l-5-2 2 5zM9 21l4 3 3-3 3 3 4-3' fill='%23c6ff3d'/%3E%3C/svg%3E" />
 <link rel="stylesheet" href="/src/app/style.css" />
 </head>
 <body>
-<a class="skip" href="#app">Skip to the desk</a>
+<div class="rain" id="rain" aria-hidden="true"></div>
+<a class="skip" href="#app">Skip to the paper desk</a>
 <div class="wrap">
 <header class="masthead">
-  <div class="candle" aria-hidden="true">
-    <span class="halo"></span>
-    <span class="flame"><i></i></span>
-    <span class="wick"></span>
-    <span class="wax-body"><b></b></span>
-    <span class="dish"></span>
+  <div class="rope" aria-hidden="true">
+    <span class="mascot lantern l1" data-mascot="chochin:orange:祭"></span>
+    <span class="mascot lantern l2" data-mascot="chochin:verm"></span>
+    <span class="mascot lantern l3" data-mascot="chochin:paper:紙"></span>
   </div>
-  <div class="masthead-text">
-    <p class="kicker">The Scriptorium</p>
-    <h1>Vellum</h1>
+  <div class="mast-grid">
+    <span class="mascot jack" data-mascot="jack" aria-hidden="true"></span>
+    <div class="mark">
+      <p class="kicker"><span>Open all night</span><span>Paper only</span></p>
+      <h1>
+        <span class="sr">Vellum</span>
+        <svg class="wordmark" viewBox="0 0 296 76" aria-hidden="true" focusable="false">
+          <defs>
+            <pattern id="ht" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#c8102e"/><circle cx="3" cy="3" r="1.5" fill="#0d0907"/></pattern>
+            <path id="gV" d="M0 0H14L20 38L26 0H40L27 60H13Z"/>
+            <path id="gE" d="M0 0H40V12H14V24H34V36H14V48H40V60H0Z"/>
+            <path id="gL" d="M0 0H14V48H40V60H0Z"/>
+            <path id="gU" d="M0 0H14V46H26V0H40V48L28 60H12L0 48Z"/>
+            <path id="gM" d="M0 60V0H12L20 22L28 0H40V60H27V28L20 44L13 28V60Z"/>
+          </defs>
+          <g class="wm-sh" transform="translate(9 11)">
+            <use href="#gV" x="0"/><use href="#gE" x="48"/><use href="#gL" x="96"/><use href="#gL" x="144"/><use href="#gU" x="192"/><use href="#gM" x="240"/>
+          </g>
+          <g class="wm-lm" transform="translate(-5 4)">
+            <use href="#gV" x="5"/><use href="#gE" x="53"/><use href="#gL" x="101"/><use href="#gL" x="149"/><use href="#gU" x="197"/><use href="#gM" x="245"/>
+          </g>
+          <g class="wm-face" transform="translate(2 4)">
+            <use href="#gV" x="0"/><use href="#gE" x="48"/><use href="#gL" x="96"/><use href="#gL" x="144"/><use href="#gU" x="192"/><use href="#gM" x="240"/>
+          </g>
+        </svg>
+      </h1>
+    </div>
+    <div class="signs" aria-hidden="true">
+      <div class="vsign vs-a"><span>紙の蘇り</span></div>
+      <div class="vsign vs-b"><span>ヴェラム</span></div>
+    </div>
     <p class="tag">Back up your digital secrets on paper. Locked with a passphrase, spread across pages, readable in thirty years.</p>
   </div>
 </header>
 <p class="privacy" id="privacy">
-  <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M10 1.8 3.5 4.3v5c0 4 2.7 7.2 6.5 8.9 3.8-1.7 6.5-4.9 6.5-8.9v-5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="m6.9 10 2.2 2.2 4-4.3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M10 1.8 3.5 4.3v5c0 4 2.7 7.2 6.5 8.9 3.8-1.7 6.5-4.9 6.5-8.9v-5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m6.9 10 2.2 2.2 4-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg>
   <span><strong>Nothing leaves this browser.</strong> No uploads, no accounts, works offline. Use fake data to try it.</span>
 </p>
 
@@ -38,6 +66,7 @@
 <main id="make" role="tabpanel" aria-labelledby="tab-make">
 
   <section class="step" aria-labelledby="s1h">
+    <span class="vtag" aria-hidden="true">秘密</span>
     <h2 id="s1h"><span class="num" aria-hidden="true">1</span> <span><span class="sr">Step 1: </span>Write the secret</span></h2>
     <p class="hint">A seed phrase, recovery codes, the Wi-Fi password to the shed. It stays in this tab.</p>
     <label for="secret" class="lbl">The secret</label>
@@ -46,6 +75,7 @@
   </section>
 
   <section class="step" aria-labelledby="s2h">
+    <span class="vtag" aria-hidden="true">合言葉</span>
     <h2 id="s2h"><span class="num" aria-hidden="true">2</span> <span><span class="sr">Step 2: </span>Choose a passphrase</span></h2>
     <p class="hint">This is the lock. We never store it, so if it is forgotten, the pages are just pretty squares.</p>
     <label for="pass" class="lbl">Passphrase</label>
@@ -58,6 +88,7 @@
   </section>
 
   <section class="step" aria-labelledby="s3h">
+    <span class="vtag" aria-hidden="true">分割</span>
     <h2 id="s3h"><span class="num" aria-hidden="true">3</span> <span><span class="sr">Step 3: </span>Spread it across pages <em>(optional)</em></span></h2>
     <p class="hint">One page is simple. Several pages mean a coffee spill, a fire or a lost folder will not end you.</p>
     <label class="switch"><input type="checkbox" id="dosplit" /><span class="track" aria-hidden="true"><i></i></span> <span>Split it across several pages</span></label>
@@ -73,29 +104,41 @@
   </section>
 
   <div class="sealrow">
-    <button id="go" class="primary big" type="button">Seal it with wax</button>
+    <span class="seal-k" aria-hidden="true">封印</span>
+    <button id="go" class="primary big" type="button">Stamp the seal</button>
   </div>
 
   <div id="seal-stage" class="stage" hidden aria-hidden="true">
-    <svg class="scribe" viewBox="0 0 340 100" role="presentation">
-      <path class="rule" d="M12 78 H328" />
-      <path class="ink" pathLength="1" d="M14 66 C 34 38, 52 92, 72 62 S 104 40, 124 66 S 156 88, 176 58 S 214 38, 232 64 S 270 86, 296 56 S 318 52, 326 62" />
-      <g class="quill"><path d="M0 0 C 14 -20, 40 -48, 74 -66 C 62 -42, 44 -20, 14 -5 Z" fill="#f3ead2" stroke="#6e1423" stroke-width="1.5" stroke-linejoin="round"/><path d="M4 -4 C 24 -26, 46 -46, 70 -62" fill="none" stroke="#6e1423" stroke-width="1"/><path d="M0 0 L 8 -2 L 12 -6 L 2 -3 Z" fill="#241710"/></g>
-    </svg>
-    <svg class="waxseal" viewBox="0 0 120 120" role="presentation">
+    <svg class="seal-art" viewBox="0 0 260 190" role="presentation" focusable="false">
       <defs>
-        <radialGradient id="waxg" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#b8283c"/><stop offset=".55" stop-color="#7d1626"/><stop offset="1" stop-color="#4a0a16"/></radialGradient>
+        <filter id="rough" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3.5"/></filter>
+        <clipPath id="paperclip"><rect x="80" y="8" width="100" height="174"/></clipPath>
       </defs>
-      <path class="blob" fill="url(#waxg)" d="M60 6c10 0 14 8 24 9 10 2 20 6 22 17 2 9 8 14 8 24 0 10-8 14-9 24-1 11-6 19-17 22-9 3-14 10-25 10-10 0-14-8-24-10C28 100 17 95 14 84c-2-9-8-14-8-24 0-10 8-14 9-24 1-11 6-19 17-22 9-3 14-6 28-8z"/>
-      <circle class="ring" cx="60" cy="60" r="35" fill="none" stroke="#3b0712" stroke-opacity=".55" stroke-width="3"/>
-      <circle cx="60" cy="60" r="35" fill="none" stroke="#d96b7c" stroke-opacity=".35" stroke-width="1.2" transform="translate(-1.5 -1.5)"/>
-      <text x="60" y="76" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="46" font-weight="700" fill="#3b0712" stroke="#d96b7c" stroke-opacity=".4" stroke-width=".8">V</text>
+      <g class="ofuda">
+        <rect x="88" y="16" width="100" height="174" fill="#c8102e"/>
+        <rect x="80" y="8" width="100" height="174" fill="#f3e9d2" stroke="#0d0907" stroke-width="4"/>
+        <rect x="80" y="8" width="100" height="16" fill="#c8102e"/>
+        <rect x="80" y="166" width="100" height="16" fill="#c8102e"/>
+        <g class="strokes" fill="none" stroke="#0d0907" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+          <path pathLength="1" d="M100 34 q8 10 0 20 t0 20 t0 20 t0 20 t0 20"/>
+          <path pathLength="1" d="M122 34 q-8 10 0 20 t0 20 t0 20 t0 20 t0 20"/>
+          <path pathLength="1" d="M144 34 q8 10 0 20 t0 20 t0 20 t0 20 t0 20"/>
+          <path pathLength="1" d="M166 34 q-8 10 0 20 t0 20 t0 20 t0 20 t0 20"/>
+        </g>
+        <g clip-path="url(#paperclip)"><rect class="scan" x="80" y="20" width="100" height="6" fill="#c6ff3d" stroke="#0d0907" stroke-width="2"/></g>
+      </g>
+      <g class="hanko" filter="url(#rough)">
+        <rect x="104" y="92" width="60" height="60" fill="#c8102e" stroke="#0d0907" stroke-width="3"/>
+        <rect x="111" y="99" width="46" height="46" fill="none" stroke="#f3e9d2" stroke-width="3"/>
+        <text x="134" y="136" text-anchor="middle" font-size="38" font-weight="900" fill="#f3e9d2" font-family="'Hiragino Mincho ProN','Yu Mincho','Noto Serif CJK JP',serif">封</text>
+      </g>
     </svg>
+    <span class="stage-cap" aria-hidden="true"><b class="cap-a">Writing the charm</b><b class="cap-b">Sealed</b></span>
   </div>
 
   <p id="make-msg" class="msg" role="status" aria-live="polite"></p>
 
-  <h2 id="sheets-title" class="desk-title" hidden>Your pages, fresh off the desk</h2>
+  <h2 id="sheets-title" class="desk-title" hidden>Your charms, fresh off the press</h2>
   <div id="sheets"></div>
   <div class="actions" id="make-actions" hidden>
     <button id="print" class="primary" type="button" hidden>Print these pages</button>
@@ -106,6 +149,7 @@
 <main id="restore" role="tabpanel" aria-labelledby="tab-restore" hidden>
 
   <section class="step" aria-labelledby="r1h">
+    <span class="vtag" aria-hidden="true">集める</span>
     <h2 id="r1h"><span class="num" aria-hidden="true">1</span> <span><span class="sr">Step 1: </span>Lay the pages on the desk</span></h2>
     <p class="hint">Scan, upload or paste. Any order, repeats are fine. Smudged or missing pieces are rebuilt from the spares.</p>
     <div class="row">
@@ -124,10 +168,11 @@
       <button id="demo" class="ghost" type="button">Simulate damage (demo)</button>
     </div>
     <h3 class="sub">On the desk so far</h3>
-    <div id="progress"><p class="empty">Nothing here yet. The desk is quiet, the candle is patient.</p></div>
+    <div id="progress"><p class="empty">Nothing here yet. The alley is quiet, the lanterns are patient.</p></div>
   </section>
 
   <section class="step" aria-labelledby="r2h">
+    <span class="vtag" aria-hidden="true">解封</span>
     <h2 id="r2h"><span class="num" aria-hidden="true">2</span> <span><span class="sr">Step 2: </span>Break the seal</span></h2>
     <p id="unlock-hint" class="hint">Locked for now. Once every piece is here, a passphrase box will appear.</p>
     <div id="unlock" hidden>
@@ -142,23 +187,25 @@
   </section>
 
   <section class="step" aria-labelledby="r3h">
+    <span class="vtag" aria-hidden="true">蘇り</span>
     <h2 id="r3h"><span class="num" aria-hidden="true">3</span> <span><span class="sr">Step 3: </span>Read it, then forget you did</span></h2>
     <div id="result" hidden>
-      <svg class="ghostpage" viewBox="0 0 60 76" aria-hidden="true"><path d="M8 4h34l12 12v50c0 4-3 6-6 6-3 0-4-4-8-4s-5 4-8 4-5-4-8-4-5 4-8 4-6-2-6-6V8c0-2 0-4 2-4z" fill="currentColor"/><circle cx="23" cy="34" r="3.2" fill="#1b110b"/><circle cx="38" cy="34" r="3.2" fill="#1b110b"/><ellipse cx="30.5" cy="46" rx="4" ry="5" fill="#1b110b"/></svg>
+      <span class="mascot yurei" data-mascot="yurei" aria-hidden="true"></span>
+      <p class="risen"><span class="risen-k" aria-hidden="true">蘇</span> The page has risen.</p>
       <pre id="plain" class="hidden-text" tabindex="0" aria-label="The secret (hidden until you reveal it)"></pre>
       <div class="row">
         <button id="reveal" type="button" aria-pressed="false">Tap to reveal</button>
         <button id="wipe" class="ghost" type="button">Wipe from screen</button>
       </div>
       <div class="burn" aria-hidden="true"><i id="burnbar"></i></div>
-      <p class="hint small">The page burns itself off the screen in a minute. Copy nothing you do not have to.</p>
+      <p class="hint small burn-note"><span id="burnsec" aria-hidden="true"></span> The page burns itself off the screen in a minute. Copy nothing you do not have to.</p>
     </div>
-    <p id="result-empty" class="hint">Your secret will rise here once it is unlocked.</p>
+    <p id="result-empty" class="hint"><span class="mascot yurei idle" data-mascot="yurei" aria-hidden="true"></span> Your secret will rise here once it is unlocked.</p>
   </section>
 </main>
 </div>
 
-<footer class="foot"><p>Paper outlives clouds. Made with ink, wax and a suspicious amount of candles.</p></footer>
+<footer class="foot"><p>Paper outlives clouds. Open all night, ghosts welcome.</p></footer>
 </div>
 <script type="module" src="/src/app/main.ts"></script>
 </body>

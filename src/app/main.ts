@@ -4,6 +4,8 @@ import { split } from "../split/index";
 import { Collector } from "../restore/collector";
 import { encodeChunks, parseChunk, randomSetId, toHex } from "../page/chunks";
 import { scanFile, scanVideoFrame } from "./scan";
+import { initMascots, miniLantern } from "./mascots";
+import { burst, initRain, mask, scramble } from "./effects";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const enc = new TextEncoder();
@@ -12,6 +14,7 @@ const PER_SHEET = 12;
 let lastChunks: string[] = [];
 
 const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+initMascots(); initRain(document.getElementById("rain"));
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 /** Restart a CSS animation that is keyed on a class. */
 function replay(el: HTMLElement, cls: string) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
@@ -44,15 +47,15 @@ for (const b of Array.from(document.querySelectorAll<HTMLButtonElement>("[data-t
   };
 }
 
-// passphrase "ink well": a gentle length nudge, not a security guarantee
+// passphrase meter: a gentle length nudge, not a security guarantee
 function inkWell() {
   const len = ($("pass") as HTMLInputElement).value.length;
   const [pct, cls, text] =
     len === 0 ? [0, "", "Longer is better. A few random words beats one clever word."] :
-    len < 8 ? [22, "", "Thin ink. Add a few more words or characters."] :
+    len < 8 ? [22, "", "Weak signal. Add a few more words or characters."] :
     len < 12 ? [50, "mid", "Getting there. Length matters most."] :
     len < 16 ? [76, "good", "Solid. This would take a determined villain."] :
-    [100, "great", "Strong ink. Remember it, since nobody else can."];
+    [100, "great", "Strong. Remember it, since nobody else can."];
   const well = document.querySelector<HTMLElement>(".well")!;
   well.className = "well " + cls; $("pass-fill").style.width = pct + "%"; $("pass-meter-text").textContent = text;
 }
@@ -124,7 +127,7 @@ $("go").onclick = async () => {
     btn.disabled = true; btn.setAttribute("aria-busy", "true");
     $("sheets").innerHTML = ""; $("sheets-title").hidden = true; $("make-actions").hidden = true;
     stage.hidden = false; stage.className = "stage sealing";
-    msg.textContent = "The quill is scratching. Sealing takes a moment on purpose...";
+    msg.textContent = "Writing the charm. Sealing takes a moment on purpose...";
     if (!reduced()) stage.scrollIntoView({ block: "center", behavior: "smooth" });
     const t0 = performance.now();
     await sleep(30);
@@ -146,9 +149,10 @@ $("go").onclick = async () => {
       const extra = envelope.length <= 4096 ? `No app? Decrypt with OpenSSL: save the base64 below to a file, then run <code>base64 -d page.b64 | openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -md sha256</code> and ignore the first 40 bytes of output.<code>${b64}</code>` : "";
       pages.push({ title: "Backup page", chunks, extra });
     }
-    // let the quill finish its line, so the wax lands after the writing
+    // let the writing finish, so the stamp lands after it
     if (!reduced()) await sleep(Math.max(0, 1200 - (performance.now() - t0)));
     stage.className = "stage sealed";
+    burst(stage);
     renderSheets(pages);
     msg.className = "msg ok";
     msg.textContent = `Sealed. ${pages.length} page${pages.length > 1 ? "s" : ""}, ${lastChunks.length} QR codes. Print them, or test restoring from tab 2.`;
@@ -167,7 +171,7 @@ function note(t: string, cls = "") { rmsg.className = "msg " + cls; rmsg.textCon
 async function refresh() {
   const st = col.c.status();
   if (!st.length) {
-    $("progress").innerHTML = `<p class="empty">Nothing readable yet. Try another photo, or paste the text of a piece.</p>`;
+    $("progress").innerHTML = `<p class="empty">${miniLantern(false)} Nothing readable yet. Try another photo, or paste the text of a piece.</p>`;
     $("unlock").hidden = true; $("unlock-hint").hidden = false;
     return;
   }
@@ -175,7 +179,9 @@ async function refresh() {
   $("progress").innerHTML = st.map((g) => {
     const pct = Math.round((g.received / g.total) * 100);
     const name = g.kind === "e" ? "Backup page" : `Page ${g.index}`;
-    return `<div class="grp${g.complete ? " done" : ""}"><div class="grp-top"><span>${name}</span><small>${g.received} of ${g.total} pieces${g.repaired ? " · damaged pieces rebuilt" : ""}</small></div><div class="ribbon" role="progressbar" aria-label="${name}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div></div>`;
+    const cells = Math.min(g.total, 48); const lit = Math.round((g.received / g.total) * cells);
+    let seg = ""; for (let i = 0; i < cells; i++) seg += `<i${i < lit ? ` class="on" style="--i:${i}"` : ""}></i>`;
+    return `<div class="grp${g.complete ? " done" : ""}"><div class="grp-top"><span class="gname">${miniLantern(g.complete)}${name}</span><small>${g.received} of ${g.total} pieces${g.repaired ? " · damaged pieces rebuilt" : ""}</small></div><div class="seg" role="progressbar" aria-label="${name}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}">${seg}</div></div>`;
   }).join("");
   if (need.mixed) { note("These pages are from different backups and cannot be combined.", "err"); return; }
   if (need.kind === "s") note(`${need.have} of ${need.need} pages complete.`);
@@ -232,7 +238,23 @@ $("demo").onclick = async () => {
   note(`Simulated a damaged print: ${damaged} pieces were smudged or missed, and the spare pieces rebuilt them. Enter the passphrase.`, "ok");
 };
 
-let wipeTimer = 0;
+let wipeTimer = 0, countTimer = 0, cancelScramble = () => {};
+/** The real text lives here, not in the page, until the user taps reveal. */
+let secretText = "";
+const WIPE_MS = 60_000;
+function showMasked() {
+  cancelScramble();
+  const p = $("plain");
+  p.textContent = mask(secretText); p.classList.remove("show"); p.removeAttribute("aria-busy");
+  p.setAttribute("aria-label", "The secret (hidden until you reveal it)");
+  $("reveal").textContent = "Tap to reveal"; $("reveal").setAttribute("aria-pressed", "false");
+}
+function startCountdown() {
+  clearInterval(countTimer);
+  const end = Date.now() + WIPE_MS; const label = $("burnsec");
+  const tick = () => { label.textContent = `Wipes in ${Math.max(0, Math.ceil((end - Date.now()) / 1000))}s.`; };
+  tick(); countTimer = window.setInterval(tick, 1000);
+}
 $("unlockbtn").onclick = async () => {
   const btn = $<HTMLButtonElement>("unlockbtn");
   try {
@@ -242,24 +264,29 @@ $("unlockbtn").onclick = async () => {
     note("Breaking the seal...");
     await new Promise((r) => setTimeout(r, 30));
     const secret = await unseal(env, ($("rpass") as HTMLInputElement).value);
-    $("plain").textContent = new TextDecoder().decode(secret);
-    $("plain").classList.remove("show"); $("reveal").textContent = "Tap to reveal"; $("reveal").setAttribute("aria-pressed", "false");
+    secretText = new TextDecoder().decode(secret);
+    showMasked();
     $("result").hidden = false; $("result-empty").hidden = true;
     replay($("result"), "rise"); replay($("burnbar"), "go");
     note("Unlocked. The page has risen. Tap reveal to read it.", "ok");
-    clearTimeout(wipeTimer); wipeTimer = window.setTimeout(wipe, 60_000);
+    clearTimeout(wipeTimer); wipeTimer = window.setTimeout(wipe, WIPE_MS); startCountdown();
     $("result").scrollIntoView({ block: "nearest", behavior: reduced() ? "auto" : "smooth" });
   } catch (e) { note((e as { userMessage?: string }).userMessage ?? (e as Error).message, "err"); }
   finally { btn.disabled = false; }
 };
 function wipe() {
-  clearTimeout(wipeTimer);
+  clearTimeout(wipeTimer); clearInterval(countTimer); cancelScramble();
+  secretText = "";
   $("plain").textContent = ""; $("plain").classList.remove("show");
   $("result").hidden = true; $("result").classList.remove("rise"); $("burnbar").classList.remove("go"); $("result-empty").hidden = false;
   ($("rpass") as HTMLInputElement).value = "";
 }
 $("reveal").onclick = () => {
-  const on = $("plain").classList.toggle("show");
-  $("reveal").textContent = on ? "Hide again" : "Tap to reveal"; $("reveal").setAttribute("aria-pressed", String(on));
+  const p = $("plain");
+  if (p.classList.contains("show")) { showMasked(); return; }
+  p.classList.add("show"); p.setAttribute("aria-busy", "true");
+  $("reveal").textContent = "Hide again"; $("reveal").setAttribute("aria-pressed", "true");
+  cancelScramble();
+  cancelScramble = scramble(p, secretText, 900, () => { p.removeAttribute("aria-busy"); p.removeAttribute("aria-label"); });
 };
 $("wipe").onclick = () => { wipe(); note("Wiped. The page is gone from the screen."); };
