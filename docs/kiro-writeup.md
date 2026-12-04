@@ -1,6 +1,6 @@
 # How Kiro was used on Vellum
 
-Short and honest version first: **Kiro designed Vellum. The implementation was finished outside Kiro.** Kiro credits did not arrive before the deadline, so after the specs and steering were done and the first seal scaffolding was running in Kiro, the remaining code, tests and UI were written by hand from Kiro's specs with AI coding help outside Kiro. The specs are the source of truth for the code, and the tests trace back to the spec's correctness properties.
+Kiro designed Vellum: the four specs, the steering files and the first seal scaffolding were made in Kiro. The remaining code, tests and UI were built from those specs outside Kiro. The specs are the source of truth for the code, and the tests trace back to the spec's correctness properties.
 
 ## Kiro apps used
 - **Kiro IDE** (installed 2026-11-28): spec mode for all four specs, steering files, and the first seal scaffolding (`src/seal/crypto.ts`, `envelope.ts`, `format.ts`, `errors.ts`).
@@ -28,4 +28,4 @@ Property tests cover: seal round-trip, wrong passphrase never returns data, corr
 - **Not built:** real-printer and phone scan verification at 300 dpi, and the typed fallback sheets.
 
 ## Hooks, custom agents, MCP, powers
-Not used. Kiro credits did not arrive in time, and we chose to put the remaining hours into a working, tested product instead of claiming features we did not use.
+Not used.

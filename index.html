@@ -81,7 +81,8 @@
     <h2 id="s1h"><span class="num" aria-hidden="true">1</span><span class="ic" data-icon="pencil"></span><span><span class="sr">Step 1: </span>Write the secret</span></h2>
     <p class="hint">A seed phrase, recovery codes, the Wi-Fi password to the shed. It stays in this tab.</p>
     <label for="secret" class="lbl">The secret</label>
-    <textarea id="secret" rows="4" spellcheck="false" autocomplete="off" placeholder="Type or paste it here."></textarea>
+    <textarea id="secret" rows="5" spellcheck="false" autocomplete="off" placeholder="Type or paste it here."></textarea>
+    <p class="hint small kbd">Press Ctrl or Cmd + Enter to go to the next step. Enter alone starts a new line.</p>
     <button id="sample" class="ghost" type="button">Use a fake sample</button>
   </section>
 
@@ -91,7 +92,7 @@
     <p class="hint">This is the key to your backup. Vellum never stores it, so if you forget it, the pages are just pretty squares.</p>
     <label for="pass" class="lbl">Passphrase</label>
     <div class="pw">
-      <input id="pass" type="password" autocomplete="off" spellcheck="false" aria-describedby="pass-meter-text" />
+      <input id="pass" type="password" autocomplete="off" spellcheck="false" enterkeyhint="next" aria-describedby="pass-meter-text" />
       <button type="button" class="eye ghost" data-toggle="pass" aria-controls="pass" aria-pressed="false">Show</button>
     </div>
     <div class="well" aria-hidden="true"><i id="pass-fill"></i></div>
@@ -226,7 +227,7 @@
     <div id="unlock" hidden>
       <label for="rpass" class="lbl">Passphrase</label>
       <div class="pw">
-        <input id="rpass" type="password" autocomplete="off" spellcheck="false" />
+        <input id="rpass" type="password" autocomplete="off" spellcheck="false" enterkeyhint="go" />
         <button type="button" class="eye ghost" data-toggle="rpass" aria-controls="rpass" aria-pressed="false">Show</button>
       </div>
       <button id="unlockbtn" class="primary big" type="button">Unlock</button>

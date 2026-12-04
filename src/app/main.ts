@@ -7,6 +7,7 @@ import { scanFile, scanVideoFrame } from "./scan";
 import { initMascots, miniLantern } from "./mascots";
 import { initIcons } from "./icons";
 import { initRain, mask, scramble } from "./effects";
+import { makeWizard } from "./wizard";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const enc = new TextEncoder();
@@ -145,6 +146,24 @@ for (const id of ["k", "n"]) $(id).addEventListener("input", stepLimits);
 stepLimits();
 renderSplit(); inkWell();
 
+// ---------- the make flow as a wizard: Secret > Passphrase > Pages > Seal ----------
+const makeSteps = Array.from(document.querySelectorAll<HTMLElement>("#make > .step"));
+const mk = makeWizard($("make"), [
+  { el: makeSteps[0], title: "Secret", next: "Next: passphrase", ok: () => ($("secret") as HTMLTextAreaElement).value.trim() !== "", focus: "secret" },
+  { el: makeSteps[1], title: "Passphrase", next: "Next: pages", ok: () => ($("pass") as HTMLInputElement).value !== "", focus: "pass" },
+  { el: makeSteps[2], title: "Pages", focus: "dosplit" },
+], "Steps for making a backup", (i) => { document.querySelector<HTMLElement>(".sealrow")!.hidden = i !== 2; });
+for (const id of ["secret", "pass"]) $(id).addEventListener("input", () => mk.update());
+$("pass").addEventListener("keydown", (e) => {
+  const ev = e as KeyboardEvent;
+  if (ev.key === "Enter" && !ev.isComposing && ($("pass") as HTMLInputElement).value !== "") { ev.preventDefault(); mk.go(2); }
+});
+$("secret").addEventListener("keydown", (e) => {
+  const ev = e as KeyboardEvent;
+  if (ev.key === "Enter" && (ev.ctrlKey || ev.metaKey) && ($("secret") as HTMLTextAreaElement).value.trim() !== "") { ev.preventDefault(); mk.go(1); }
+});
+
+
 // ---------- make ----------
 /** Each QR holds a link, so a normal phone camera opens Vellum and hands it the piece. */
 const linkFor = (chunk: string) => `${location.origin}${location.pathname}#p=${chunk}`;
@@ -185,7 +204,7 @@ function renderSheets(pages: PageDef[]) {
   $("sheets-title").hidden = false; $("make-actions").hidden = false; $("print").hidden = false;
 }
 
-$("sample").onclick = () => { ($("secret") as HTMLTextAreaElement).value = SAMPLE; $("secret").focus(); };
+$("sample").onclick = () => { ($("secret") as HTMLTextAreaElement).value = SAMPLE; $("secret").dispatchEvent(new Event("input", { bubbles: true })); $("secret").focus(); };
 const GO_TEXT = "Seal it and make my pages";
 let goTimer = 0;
 /** Seal button states: "" idle, "slam" stamp down + working, "done" sealed. Pure styling, never blocks the work. */
@@ -202,11 +221,11 @@ $("go").onclick = async () => {
   try {
     const secret = ($("secret") as HTMLTextAreaElement).value;
     const pass = ($("pass") as HTMLInputElement).value;
-    if (!secret) { $("secret").focus(); throw new Error("Step 1 is empty. Write a secret first (the fake sample is fine)."); }
-    if (!pass) { $("pass").focus(); throw new Error("Step 2 is empty. Choose a passphrase first."); }
+    if (!secret) { mk.go(0); $("secret").focus(); throw new Error("Step 1 is empty. Write a secret first (the fake sample is fine)."); }
+    if (!pass) { mk.go(1); $("pass").focus(); throw new Error("Step 2 is empty. Choose a passphrase first."); }
     const sp = splitRead();
     if (sp.on && !(Number.isInteger(sp.k) && Number.isInteger(sp.n) && sp.k >= 2 && sp.n <= 9 && sp.k <= sp.n)) {
-      $("k").focus(); throw new Error("Check step 3: pages needed must be 2 or more, and no more than pages to print (9 at most).");
+      mk.go(2); $("k").focus(); throw new Error("Check step 3: pages needed must be 2 or more, and no more than pages to print (9 at most).");
     }
     btn.disabled = true; btn.setAttribute("aria-busy", "true"); goState("slam");
     $("sheets").innerHTML = ""; $("explainer").hidden = true; $("sheets-title").hidden = true; $("make-actions").hidden = true;
@@ -257,7 +276,7 @@ async function refresh() {
   const st = col.c.status();
   if (!st.length) {
     $("progress").innerHTML = `<p class="empty">${miniLantern(false)} Could not read anything yet. Try a sharper photo, or paste the text of a piece.</p>`;
-    $("unlock").hidden = true; $("unlock-hint").hidden = false;
+    $("unlock").hidden = true; $("unlock-hint").hidden = false; rs.update();
     return;
   }
   const need = col.c.needed();
@@ -271,8 +290,11 @@ async function refresh() {
   if (need.mixed) { note("These pages are from different backups and cannot be combined.", "err"); return; }
   if (need.kind === "s") note(`${need.have} of ${need.need} pages complete so far.`);
   const envelope = await col.c.rebuild().catch((e) => { note(friendly(e), "err"); return null; });
+  const wasReady = !$("unlock").hidden;
   $("unlock").hidden = !envelope; $("unlock-hint").hidden = !!envelope;
   if (envelope) note("All the pages you need are here. Enter the passphrase to unlock.", "ok");
+  rs.update();
+  if (envelope && !wasReady && rs.current === 0) rs.go(1);
   camGuide();
 }
 
@@ -327,6 +349,18 @@ $("cam").onclick = async () => {
   } catch { note("The camera is not available. Upload photos or paste text instead.", "err"); cam.textContent = "Scan with camera"; camGuide(); }
 };
 
+// ---------- the restore flow as a wizard: Add pages > Unlock > Read ----------
+const restoreSteps = Array.from(document.querySelectorAll<HTMLElement>("#restore > .step"));
+const rs = makeWizard($("restore"), [
+  { el: restoreSteps[0], title: "Add pages", next: "Next: unlock", ok: () => !$("unlock").hidden, focus: "cam" },
+  { el: restoreSteps[1], title: "Unlock", ok: () => !$("result").hidden, focus: "rpass" },
+  { el: restoreSteps[2], title: "Read", focus: "reveal" },
+], "Steps for opening a backup", (i) => { if (i !== 0 && stream) $("cam").click(); });
+$("rpass").addEventListener("keydown", (e) => {
+  const ev = e as KeyboardEvent;
+  if (ev.key === "Enter" && !ev.isComposing) { ev.preventDefault(); $("unlockbtn").click(); }
+});
+
 $("demo").onclick = async () => {
   if (!lastChunks.length) { note("Make a backup first (choose \"I have secrets to protect\" at the top), then come back and use this.", "err"); return; }
   // On every page, smudge one piece and lose another: the spare pieces should rebuild both.
@@ -379,7 +413,7 @@ $("unlockbtn").onclick = async () => {
     replay($("result"), "rise"); replay($("burnbar"), "go"); replay($("burnflame"), "go");
     note("Unlocked. The page has risen. Tap reveal to read it.", "ok");
     clearTimeout(wipeTimer); wipeTimer = window.setTimeout(wipe, WIPE_MS); startCountdown();
-    $("result").scrollIntoView({ block: "nearest", behavior: reduced() ? "auto" : "smooth" });
+    rs.go(2);
   } catch (e) { note(friendly(e), "err"); }
   finally { btn.disabled = false; }
 };
@@ -390,6 +424,7 @@ function wipe() {
   $("plain").textContent = ""; $("plain").classList.remove("show");
   $("result").hidden = true; $("result").classList.remove("rise"); $("burnbar").classList.remove("go"); $("burnflame").classList.remove("go"); $("result-empty").hidden = false;
   ($("rpass") as HTMLInputElement).value = "";
+  rs.update(); if (rs.current === 2) rs.go(1, false);
 }
 $("reveal").onclick = () => {
   const p = $("plain");
@@ -408,11 +443,13 @@ function takeHash() {
   void addTexts([m[1]]).then(() => {
     const g = col.c.status()[0];
     if ($("unlock").hidden) {
+      rs.go(0, false);
       note(g ? `Got it: ${g.received} of ${g.total} pieces. Tap "Scan with camera" below and sweep it across the rest of the squares, or scan them one by one with your phone camera.` : "Piece added.");
       const cam = $("cam");
       $("progress").scrollIntoView({ block: "center", behavior: reduced() ? "auto" : "smooth" });
       cam.classList.remove("nudge"); void cam.offsetWidth; cam.classList.add("nudge");
     } else {
+      rs.go(1);
       $("rpass").scrollIntoView({ block: "center", behavior: reduced() ? "auto" : "smooth" });
       ($("rpass") as HTMLInputElement).focus({ preventScroll: true });
     }
@@ -424,5 +461,5 @@ window.addEventListener("hashchange", takeHash);
   if (old.length) { tab("restore"); for (const t of old) col.c.add(t); void refresh(); }
   takeHash();
 }
-$("startover").onclick = () => { clearSaved(); col.c = new Collector(); $("progress").innerHTML = ""; $("unlock").hidden = true; $("unlock-hint").hidden = false; note("Cleared. Add your pieces again."); };
+$("startover").onclick = () => { clearSaved(); col.c = new Collector(); $("progress").innerHTML = ""; $("unlock").hidden = true; $("unlock-hint").hidden = false; note("Cleared. Add your pieces again."); rs.go(0, false); };
 $("wipe").onclick = () => { clearSaved(); wipe(); note("Wiped. The secret is gone from the screen."); };
