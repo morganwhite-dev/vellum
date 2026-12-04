@@ -121,13 +121,22 @@ $("cam").onclick = async () => {
   } catch { note("Camera not available. Upload photos or paste text instead.", "err"); }
 };
 
+let pending: string[] = [];
 $("demo").onclick = async () => {
+  const btn = $("demo");
+  if (pending.length) {
+    const rest = pending; pending = []; btn.textContent = "Simulate damage (demo)";
+    await addTexts(rest); note("Rescanned the bad pieces cleanly. Enter the passphrase.", "ok");
+    return;
+  }
   if (!lastChunks.length) { note("Make a backup first (tab 1), then come back and use this.", "err"); return; }
-  // Drop 1 in 7 chunks and corrupt 1 in 9 to show tolerance of bad scans; the user rescans what's missing.
-  const texts = lastChunks.map((c, i) => (i % 9 === 4 ? c.slice(0, 20) + "x" + c.slice(21) : c)).filter((_, i) => i % 7 !== 3);
+  // Every 4th piece is smudged (unreadable), and every 6th is simply never scanned.
   col.c = new Collector();
-  await addTexts(texts);
-  note("Simulated a damaged print: some pieces are missing or unreadable. Add the rest to finish.", "");
+  const good: string[] = []; const bad: string[] = [];
+  lastChunks.forEach((c, i) => { if (i % 4 === 1) { bad.push(c); good.push(c.slice(0, 22) + "~" + c.slice(23)); } else if (i % 6 === 5) bad.push(c); else good.push(c); });
+  await addTexts(good);
+  pending = bad; btn.textContent = `Rescan the ${bad.length} bad pieces`;
+  note(`Simulated a damaged print: ${bad.length} pieces were smudged or missed. Click again to rescan them.`);
 };
 
 $("unlockbtn").onclick = async () => {
