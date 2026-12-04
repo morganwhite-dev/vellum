@@ -105,7 +105,7 @@ main { position: relative; }
 .step:nth-of-type(even)::before { /* a strip of tape */
   content: ""; position: absolute; top: -13px; left: 46%; width: 88px; height: 24px; background: rgba(243, 233, 210, .92); border: 2px solid var(--ink); transform: rotate(-4deg);
 }
-.step h2 { margin: 0 0 8px; padding: 0 58px 0 48px; font: 900 1.8rem/1.02 var(--sign); letter-spacing: .015em; text-transform: uppercase; text-shadow: 2px 2px 0 var(--c); }
+.step h2 { margin: 10px 0 8px; padding: 0 58px 0 0; font: 900 1.8rem/1.02 var(--sign); letter-spacing: .015em; text-transform: uppercase; text-shadow: 2px 2px 0 var(--c); }
 .step h2 em { font: 600 .55em var(--label); letter-spacing: .02em; text-transform: none; text-shadow: none; color: var(--soft); }
 .num { position: absolute; left: -12px; top: -22px; display: grid; place-items: center; width: 58px; height: 58px; font: 900 2.2rem/1 var(--sign); color: var(--paper); background: var(--verm); border: 3px solid var(--ink); outline: 2px solid var(--paper); outline-offset: -8px; box-shadow: 4px 4px 0 var(--ink); transform: rotate(-7deg); text-shadow: none; }
 .vtag { position: absolute; top: -12px; right: 14px; writing-mode: vertical-rl; text-orientation: upright; padding: 9px 4px 9px; font: 900 1.05rem/1 var(--jp); letter-spacing: .14em; color: var(--ink); background: var(--c); border: 3px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); transform: rotate(3deg); }
@@ -193,9 +193,9 @@ button:disabled { cursor: progress; background-image: repeating-linear-gradient(
 .sealrow { position: relative; display: flex; align-items: stretch; gap: 14px; margin: 0 0 26px; padding: 18px 16px; background: var(--verm); border: 3px solid var(--paper); box-shadow: 9px 9px 0 var(--pumpkin); transform: rotate(-.6deg); }
 .seal-k { flex: none; writing-mode: vertical-rl; text-orientation: upright; padding: 6px 4px; font: 900 1.1rem/1 var(--jp); letter-spacing: .1em; color: var(--ink); background: var(--paper); border: 3px solid var(--ink); }
 .sealrow button.big { flex: 1; min-width: 0; box-shadow: inset 0 -5px 0 rgba(13, 9, 7, .28), 6px 6px 0 var(--ink); }
-.stage { position: relative; display: grid; place-items: center; height: 216px; margin: 0 0 26px; padding: 8px; overflow: hidden; background: repeating-linear-gradient(0deg, rgba(243, 233, 210, .06) 0 1px, transparent 1px 4px), var(--ink2); border: 3px solid var(--paper); box-shadow: 8px 8px 0 var(--lime); }
+.stage { position: relative; display: grid; grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); place-items: center; height: 216px; margin: 0 0 26px; padding: 8px; overflow: hidden; background: repeating-linear-gradient(0deg, rgba(243, 233, 210, .06) 0 1px, transparent 1px 4px), var(--ink2); border: 3px solid var(--paper); box-shadow: 8px 8px 0 var(--lime); }
 .stage[hidden] { display: none; }
-.seal-art { height: 100%; width: auto; max-width: 100%; overflow: visible; }
+.seal-art { height: 100%; width: 100%; max-height: 100%; overflow: visible; }
 .seal-art .strokes path { stroke-dasharray: 1; stroke-dashoffset: 1; }
 .seal-art .scan, .seal-art .hanko { opacity: 0; }
 .stage.sealing .strokes path { animation: draw 1s steps(14) infinite; }
@@ -249,7 +249,7 @@ details.paste button { margin-top: 12px; }
 #result.rise .yurei { animation: spirit 2.4s steps(14) both; }
 .risen { display: flex; align-items: center; gap: 12px; margin: 0 80px 14px 0; font: 900 1.45rem/1.05 var(--sign); text-transform: uppercase; letter-spacing: .03em; color: var(--lime); }
 .risen-k { flex: none; display: grid; place-items: center; width: 2em; height: 2em; font: 900 1.3rem var(--jp); color: var(--ink); background: var(--lime); border: 3px solid var(--paper); transform: rotate(-5deg); }
-.hidden-text { margin: 0 0 16px; min-height: 3.4em; padding: 14px; font: 600 16px/1.5 var(--field); color: var(--pumpkin); background: var(--ink2); border: 3px solid var(--paper); white-space: pre-wrap; word-break: break-all; user-select: none; }
+.hidden-text { margin: 0 0 16px; min-height: 3.4em; padding: 14px; font: 600 16px/1.5 var(--field); color: var(--pumpkin); background: var(--ink2); border: 3px solid var(--paper); white-space: pre-wrap; overflow-wrap: anywhere; user-select: none; }
 .hidden-text.show { color: var(--lime); user-select: text; }
 #result button { border-color: var(--paper); box-shadow: 5px 5px 0 var(--pumpkin); }
 #result button:active { box-shadow: 0 0 0 var(--pumpkin); }
@@ -318,7 +318,7 @@ details.paste button { margin-top: 12px; }
   .vs-b { display: block; }
   .vsign { font-size: 1.7rem; padding: 12px 7px; }
   .step { padding: 40px 36px 30px; margin-bottom: 52px; }
-  .step h2 { font-size: 2.25rem; padding-left: 56px; }
+  .step h2 { font-size: 2.25rem; }
   .tabs { gap: 22px; } .tabs button { flex: none; padding-inline: 1.8em; font-size: 1.3rem; }
   .row > * { flex: 0 1 auto; }
   button.big { width: auto; min-width: 300px; }
